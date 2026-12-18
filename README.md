@@ -1,0 +1,169 @@
+# DevTrack — Developer Issue & Bug Tracking System
+
+DevTrack is a full-stack MERN (MongoDB, Express.js, React.js, Node.js) application for tracking software issues, bugs, and development tasks with clean layered architecture and automated testing.
+
+> **Status:** Initial project scaffold complete. Feature modules (authentication, issue CRUD, dashboard analytics) are scheduled for upcoming phases.
+
+## Features
+
+- **Implemented (Scaffold)**
+  - Layered Express API (`routes -> controllers -> services -> models`) with centralized error handling
+  - Environment variable validation at startup using Zod
+  - Security middleware (`helmet`, `cors`, `express-rate-limit` on auth routes)
+  - React + Vite + Tailwind CSS client with React Router and Axios interceptors
+  - Automated backend test harness using Vitest, Supertest, and `mongodb-memory-server`
+- **Planned (TODO)**
+  - [ ] JWT authentication (register, login, protected routes)
+  - [ ] Issue creation, filtering, search, status transitions, and deletion
+  - [ ] Dashboard statistics and status breakdown
+
+## Tech Stack
+
+| Layer | Technology |
+| --- | --- |
+| Frontend | React 19, Vite, React Router, Axios, Tailwind CSS (`@tailwindcss/vite`), React Hot Toast |
+| Backend | Node.js, Express 5, Mongoose, Zod, JWT (`jsonwebtoken`), `bcryptjs` |
+| Security & Logging | `helmet`, `cors`, `express-rate-limit`, `morgan` |
+| Testing & Tooling | Vitest, Supertest, `mongodb-memory-server`, ESLint, Prettier, Concurrently |
+| Database | MongoDB |
+
+## Application Architecture
+
+DevTrack separates the frontend (`client/`) and backend (`server/`) into independent packages. The backend follows a layered architecture (`routes -> controllers -> services -> models`) so HTTP handling, business logic, and database access remain decoupled.
+
+See [docs/architecture.md](docs/architecture.md) for the full request flow, error-handling model, and architecture diagram.
+
+## Folder Structure
+
+```text
+DevTrack/
+├── client/                 # React + Vite frontend
+│   ├── src/
+│   │   ├── components/     # Reusable UI components
+│   │   ├── context/        # React context providers
+│   │   ├── hooks/          # Custom React hooks
+│   │   ├── layouts/        # Page layout wrappers
+│   │   ├── pages/          # Route-level page components
+│   │   ├── services/       # Axios API client and endpoint helpers
+│   │   ├── utils/          # Frontend utility functions
+│   │   ├── App.jsx
+│   │   ├── index.css
+│   │   └── main.jsx
+│   ├── .env.example
+│   └── package.json
+├── server/                 # Express + Mongoose backend
+│   ├── src/
+│   │   ├── config/         # Environment validation & MongoDB connection
+│   │   ├── controllers/    # HTTP request/response handlers
+│   │   ├── middleware/     # Error handler, 404, Zod validator, auth guard
+│   │   ├── models/         # Mongoose schemas
+│   │   ├── routes/         # Express route definitions
+│   │   ├── services/       # Business logic layer
+│   │   ├── utils/          # AppError & asyncHandler
+│   │   ├── validators/     # Zod request schemas
+│   │   ├── app.js          # Express app setup (exported for tests)
+│   │   └── server.js       # DB connection & HTTP server entrypoint
+│   ├── tests/              # Vitest + Supertest integration tests
+│   ├── .env.example
+│   └── package.json
+├── docs/                   # Architecture, Code0 usage log, testing docs, screenshots
+├── .editorconfig
+├── .gitignore
+├── .prettierrc
+└── package.json            # Root convenience scripts
+```
+
+## Prerequisites
+
+- Node.js (v20+ recommended)
+- npm (v10+ recommended)
+- MongoDB (local instance or MongoDB Atlas connection string)
+
+## Setup and Installation
+
+1. Clone the repository and install all dependencies:
+
+   ```bash
+   npm run install:all
+   ```
+
+2. Configure environment variables:
+   - Copy `server/.env.example` to `server/.env` and update values as needed.
+   - Copy `client/.env.example` to `client/.env` and update values as needed.
+
+## Environment Variables
+
+### Server (`server/.env`)
+
+| Variable | Description | Default / Example |
+| --- | --- | --- |
+| `PORT` | Port the Express API listens on | `5000` |
+| `MONGODB_URI` | MongoDB connection string | `mongodb://127.0.0.1:27017/devtrack` |
+| `JWT_SECRET` | Secret key for signing JWTs (min 16 chars) | `change-this-to-a-long-random-secret` |
+| `JWT_EXPIRES_IN` | JWT expiration duration | `7d` |
+| `CLIENT_URL` | Allowed CORS origin for the frontend | `http://localhost:5173` |
+| `NODE_ENV` | Runtime environment (`development`, `production`, `test`) | `development` |
+
+### Client (`client/.env`)
+
+| Variable | Description | Default / Example |
+| --- | --- | --- |
+| `VITE_API_URL` | Base URL for backend API requests | `http://localhost:5000/api` |
+
+## How to Run
+
+- **Run both server and client in development mode:**
+  ```bash
+  npm run dev
+  ```
+- **Run backend tests:**
+  ```bash
+  npm test
+  ```
+- **Run ESLint on both server and client:**
+  ```bash
+  npm run lint
+  ```
+- **Build client for production:**
+  ```bash
+  npm run build --prefix client
+  ```
+
+## API Endpoints
+
+| Method | Endpoint | Description | Status |
+| --- | --- | --- | --- |
+| `GET` | `/api/health` | Health check endpoint | Implemented |
+| `POST` | `/api/auth/register` | Register a new user | Planned |
+| `POST` | `/api/auth/login` | Authenticate user and return JWT | Planned |
+| `GET` | `/api/auth/me` | Get current authenticated user | Planned |
+| `GET` | `/api/issues` | List issues with filtering/pagination | Planned |
+| `POST` | `/api/issues` | Create a new issue | Planned |
+| `GET` | `/api/issues/:id` | Get a single issue by ID | Planned |
+| `PATCH` | `/api/issues/:id` | Update issue details | Planned |
+| `DELETE` | `/api/issues/:id` | Delete an issue | Planned |
+| `PATCH` | `/api/issues/:id/status` | Update issue workflow status | Planned |
+| `GET` | `/api/dashboard/stats` | Get aggregated issue metrics | Planned |
+
+## Screenshots
+
+<!-- TODO: Add application screenshots in docs/screenshots/ and link them here -->
+*TO BE ADDED once UI features are implemented.*
+
+## Testing and Results
+
+See [docs/testing.md](docs/testing.md) for the test strategy, planned test cases, and verification results.
+
+## AI Development Experience with Code0
+
+See [docs/code0-usage.md](docs/code0-usage.md) for structured logs of AI-assisted development activities, verification steps, and outcomes.
+
+## Known Limitations
+
+<!-- TODO: Document known limitations as features are built -->
+- Authentication, issue CRUD, and dashboard endpoints are currently scaffold placeholders.
+
+## Future Improvements
+
+<!-- TODO: Document future enhancements after MVP completion -->
+- Role-based access control, issue comments, activity audit trail, and email notifications.
