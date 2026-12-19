@@ -2,11 +2,17 @@ import { ZodError } from 'zod';
 import { env } from '../config/env.js';
 
 export function errorHandler(err, _req, res, _next) {
-  let statusCode = err.statusCode || 500;
+  let statusCode = err.statusCode || err.status || 500;
   let message = err.message || 'Internal server error';
   let errors;
 
-  if (err instanceof ZodError) {
+  if (err.type === 'entity.parse.failed') {
+    statusCode = 400;
+    message = 'Invalid JSON payload';
+  } else if (err.type === 'entity.too.large' || statusCode === 413) {
+    statusCode = 413;
+    message = 'Request payload too large';
+  } else if (err instanceof ZodError) {
     statusCode = 400;
     message = 'Validation failed';
     errors = err.issues.map((issue) => ({
@@ -22,7 +28,7 @@ export function errorHandler(err, _req, res, _next) {
     }));
   } else if (err.name === 'CastError') {
     statusCode = 400;
-    message = `Invalid ${err.path}: ${err.value}`;
+    message = `Invalid ${err.path}`;
   } else if (err.code === 11000) {
     statusCode = 409;
     const field = Object.keys(err.keyValue || {})[0] || 'field';
@@ -33,8 +39,8 @@ export function errorHandler(err, _req, res, _next) {
     message = err.name === 'TokenExpiredError' ? 'Token has expired' : 'Invalid token';
   }
 
-  // Hide unexpected internal error details in production to avoid leaking implementation info.
-  if (statusCode === 500 && env.NODE_ENV === 'production' && !err.isOperational) {
+  // Hide unexpected internal error details outside development.
+  if (statusCode === 500 && !err.isOperational) {
     message = 'Internal server error';
   }
 

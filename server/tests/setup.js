@@ -9,7 +9,9 @@ process.env.MONGODB_URI ||= 'mongodb://127.0.0.1:27017/devtrack_test';
 let mongoServer;
 
 beforeAll(async () => {
-  mongoServer = await MongoMemoryServer.create();
+  mongoServer = await MongoMemoryServer.create({
+    binary: { version: '8.2.6' },
+  });
   await mongoose.connect(mongoServer.getUri());
 });
 
