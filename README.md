@@ -11,8 +11,8 @@ A full-stack MERN developer issue and bug tracking system built with clean layer
 
 ## Live Demo
 
-- **Frontend (Vercel):** https://devtrack-six-beige.vercel.app
-- **Backend API (Render):** https://devtrack-fryx.onrender.com/api ([Health Check](https://devtrack-fryx.onrender.com/api/health))
+- **Frontend (Vercel):** https://devtrack-six-beige.vercel.app ([Login](https://devtrack-six-beige.vercel.app/login))
+- **Backend (Render):** https://devtrack-fryx.onrender.com (API: https://devtrack-fryx.onrender.com/api | [Health Check](https://devtrack-fryx.onrender.com/api/health))
 - **Demo Account:** `demo1@devtrack.com` / `Demo1234` *(or register a new account)*
 
 > [!NOTE]
