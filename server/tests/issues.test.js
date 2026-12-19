@@ -206,6 +206,27 @@ describe('Issues API', () => {
       expect(notFoundRes.status).toBe(404);
       expect(notFoundRes.body.message).toBe('Issue not found');
     });
+
+    it('11b. handles empty search as no filter and rejects invalid query params (400)', async () => {
+      const { user, token } = await getAuthToken();
+      await createTestIssue(user.id, { title: 'Visible issue' });
+
+      const emptySearchRes = await request(app)
+        .get('/api/issues?search=')
+        .set('Authorization', `Bearer ${token}`);
+      expect(emptySearchRes.status).toBe(200);
+      expect(emptySearchRes.body.data.items).toHaveLength(1);
+
+      const badLimitRes = await request(app)
+        .get('/api/issues?limit=100')
+        .set('Authorization', `Bearer ${token}`);
+      expect(badLimitRes.status).toBe(400);
+
+      const badPriorityRes = await request(app)
+        .get('/api/issues?priority=urgent')
+        .set('Authorization', `Bearer ${token}`);
+      expect(badPriorityRes.status).toBe(400);
+    });
   });
 
   describe('PATCH /api/issues/:id', () => {
@@ -401,6 +422,25 @@ describe('Issues API', () => {
 
       expect(res.status).toBe(403);
       expect(res.body.message).toBe('You can only modify your own issues');
+    });
+
+    it('24. rejects same-status transition (400) and whitespace-only resolutionNote (400)', async () => {
+      const { user, token } = await getAuthToken();
+      const issue = await createTestIssue(user.id, { status: 'in_progress' });
+
+      const sameRes = await request(app)
+        .patch(`/api/issues/${issue.id}/status`)
+        .set('Authorization', `Bearer ${token}`)
+        .send({ status: 'in_progress' });
+      expect(sameRes.status).toBe(400);
+      expect(sameRes.body.message).toBe('Issue is already in_progress');
+
+      const whitespaceNoteRes = await request(app)
+        .patch(`/api/issues/${issue.id}/status`)
+        .set('Authorization', `Bearer ${token}`)
+        .send({ status: 'resolved', resolutionNote: '   ' });
+      expect(whitespaceNoteRes.status).toBe(400);
+      expect(whitespaceNoteRes.body.errors[0].field).toBe('resolutionNote');
     });
   });
 });

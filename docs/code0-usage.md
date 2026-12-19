@@ -122,16 +122,23 @@ Caught multiple inaccurate AI claims through direct testing and MongoDB verifica
 ## 5. Testing
 
 ### Objective
-TO BE FILLED after real usage
+Review `server/tests/` (`health.test.js`, `errorHandler.test.js`, `auth.test.js`, `issues.test.js`, `dashboard.test.js`) to identify missing negative scenarios and edge-case test coverage.
 
 ### Code0 Usage (prompt + suggestion)
-TO BE FILLED after real usage
+- **Prompt:**
+  > Review our backend test suite in server/tests/ (health.test.js, errorHandler.test.js, auth.test.js, issues.test.js, dashboard.test.js). Are there any important edge cases or negative scenarios still missing?
+- **CodeZero Suggestion:**
+  - Suggested adding tests for: `JsonWebTokenError` / `TokenExpiredError` in `errorHandler.test.js`, `err.stack` suppression outside development, invalid `limit` (>50) and `priority` query params on `GET /api/issues`, empty `search` string behavior, same-status transition rejection (`400`), and whitespace-only `resolutionNote` (`400`).
+  - Also listed items already covered (invalid/expired JWT in `auth.test.js`, invalid `scope` in `dashboard.test.js`), and hit a token repetition loop at the end of its summary table.
 
 ### Independent Verification
-TO BE FILLED after real usage
+- Cross-checked every suggestion against the existing 60 tests:
+  - Confirmed `auth.test.js` already covers invalid/expired JWTs and `dashboard.test.js` already covers invalid `scope`.
+  - Confirmed `errorHandler.test.js` lacked explicit unit tests for `JsonWebTokenError` and `TokenExpiredError`, and `issues.test.js` lacked explicit tests for empty `search`, `limit > 50`, invalid `priority` query, same-status transition (`400`), and whitespace-only `resolutionNote`.
 
 ### Changes Implemented (accepted/modified/rejected)
-TO BE FILLED after real usage
+- **Accepted:** Added 3 new test blocks covering JWT error formatting + stack suppression in `errorHandler.test.js`, empty `search` + invalid `limit`/`priority` query params in `issues.test.js`, and same-status transition + whitespace-only `resolutionNote` in `issues.test.js`.
+- **Rejected:** Duplicating auth/scope tests that already exist in `auth.test.js` and `dashboard.test.js`.
 
 ### Final Outcome
-TO BE FILLED after real usage
+Expanded the backend Vitest suite from 60 to 63 passing tests with zero skipped cases and 0 ESLint errors.

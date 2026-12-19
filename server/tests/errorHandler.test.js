@@ -88,5 +88,18 @@ describe('Global Error Handler', () => {
     errorHandler(new Error('Database secret detail'), {}, resUnknown, vi.fn());
     expect(resUnknown.statusCode).toBe(500);
     expect(resUnknown.body).toEqual({ success: false, message: 'Internal server error' });
+    expect(resUnknown.body.stack).toBeUndefined();
+  });
+
+  it('formats JWT errors (JsonWebTokenError and TokenExpiredError) as 401', () => {
+    const resInvalid = createMockRes();
+    errorHandler({ name: 'JsonWebTokenError' }, {}, resInvalid, vi.fn());
+    expect(resInvalid.statusCode).toBe(401);
+    expect(resInvalid.body).toEqual({ success: false, message: 'Invalid token' });
+
+    const resExpired = createMockRes();
+    errorHandler({ name: 'TokenExpiredError' }, {}, resExpired, vi.fn());
+    expect(resExpired.statusCode).toBe(401);
+    expect(resExpired.body).toEqual({ success: false, message: 'Token has expired' });
   });
 });
