@@ -137,6 +137,31 @@ sequenceDiagram
   Ctrl-->>Client: 200 { success: true, message: "Issue status updated", data: { issue } }
 ```
 
+## Dashboard Statistics Flow (Phase 4)
+
+The dashboard endpoint (`GET /api/dashboard/stats?scope=all|mine`) runs a single MongoDB `$facet` aggregation pipeline so all status, priority, type, 7-day resolution, and recent-issue branches execute in one database round trip. Missing enum groups are zero-filled in `dashboard.service.js` from `issue.constants.js`, and `resolutionRate` is safely computed with a zero-division guard.
+
+```mermaid
+sequenceDiagram
+  autonumber
+  participant Client as React Client (DashboardPage)
+  participant Hook as useDashboardStats Hook
+  participant MW as protect + validate(dashboardQuerySchema)
+  participant Ctrl as dashboard.controller.js
+  participant Svc as dashboard.service.js
+  participant DB as Issue.aggregate ($facet)
+
+  Client->>Hook: Mount / ScopeToggle / 60s visible poll
+  Hook->>MW: GET /api/dashboard/stats?scope=all|mine
+  MW->>Ctrl: Validated query + req.user
+  Ctrl->>Svc: getDashboardStats(req.user.id, req.query)
+  Svc->>DB: $match (optional createdBy) -> $facet (6 branches)
+  DB-->>Svc: Aggregated counts + top 5 recentIssues
+  Svc->>Svc: Zero-fill enums & compute resolutionRate
+  Svc-->>Ctrl: Stats payload
+  Ctrl-->>Client: 200 { success: true, message: "Dashboard statistics loaded", data }
+```
+
 ## Error Handling Approach
 
 All errors flow to `src/middleware/errorHandler.js`, which normalizes:

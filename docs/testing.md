@@ -38,7 +38,12 @@
 | TC-25 | Issues | Owner edit (`200`), non-owner (`403`), closed edit (`409`) | Ownership & closed lock enforced | Passed |
 | TC-26 | Issues | Owner delete (`200` + removed from DB), non-owner (`403`) | Ownership enforced | Passed |
 | TC-27 | Issues | Status workflow transitions (`open->in_progress`, `409` invalid, `resolved` note & `resolvedAt`, reopen clears, non-owner `403`) | All transition rules enforced | Passed |
-| TC-28 | Dashboard | `GET /api/dashboard/stats` | Implemented in Phase 4 | TODO |
+| TC-28 | Dashboard | `GET /api/dashboard/stats` auth guard (`401`) & invalid scope (`400`) | Guarded & validated | Passed |
+| TC-29 | Dashboard | Empty DB returns all zeros (`resolutionRate: 0`, no `NaN`) | All zeros returned | Passed |
+| TC-30 | Dashboard | `byStatus`, `byPriority`, `byType` zero-filled & match `totals` | Exact counts | Passed |
+| TC-31 | Dashboard | `scope=mine` vs `scope=all` filtering | Scoped counts accurate | Passed |
+| TC-32 | Dashboard | `recentIssues` max 5, newest first, only `id` & `name` on `createdBy` | No email/password leaked | Passed |
+| TC-33 | Dashboard | `resolvedThisWeek` 7-day window & `resolutionRate` percentage | `50%` for 2/4 resolved+closed | Passed |
 
 ## Manual Test Checklist
 
@@ -48,10 +53,10 @@
 - [x] User can log out, get redirected to `/login` when visiting `/`, and log back in
 - [x] User can create, search, filter, transition status, resolve with note, edit, and delete issues from the UI
 - [x] Non-owner user sees Edit/Delete hidden and read-only notice on another user's issue
-- [ ] TODO (Phase 4): Dashboard reflects live issue counts
+- [x] Dashboard displays live stat cards, SVG DonutChart, Priority/Type BarList, ProgressRing, RecentIssues, ScopeToggle, and collapsible System Status
 
 ## Results
 
-- **Backend Vitest Suite (`npm test --prefix server`):** `4` test files (`health.test.js`, `errorHandler.test.js`, `auth.test.js`, `issues.test.js`), **`49 passed` (0 skipped)**.
+- **Backend Vitest Suite (`npm test --prefix server`):** `5` test files (`health.test.js`, `errorHandler.test.js`, `auth.test.js`, `issues.test.js`, `dashboard.test.js`), **`60 passed` (0 skipped)**.
 - **ESLint (`npm run lint`):** `0` errors on both `server/` and `client/`.
 - **Frontend Build (`npm run build --prefix client`):** `vite build` succeeded cleanly.

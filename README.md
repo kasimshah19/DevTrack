@@ -9,7 +9,7 @@ DevTrack is a full-stack MERN (MongoDB, Express.js, React.js, Node.js) applicati
 - [x] **Phase 1:** Backend & Frontend Foundation (Express API, MongoDB health check, global error handler, Vitest suite, React + Tailwind design system, dark/light theme, System Status dashboard)
 - [x] **Phase 2:** Authentication (JWT register/login/me, bcrypt hashing, rate-limited auth endpoints, protected routes, split-screen auth UI)
 - [x] **Phase 3:** Issue Management (Issue CRUD, regex-safe search, multi-filter & priority sort, pagination, ownership checks, status workflow)
-- [ ] **Phase 4:** Dashboard Statistics & Polish
+- [x] **Phase 4:** Dashboard Statistics & Polish (MongoDB `$facet` aggregation, SVG charts, scope toggle, auto-refresh, backend complete)
 
 ## Features
 
@@ -151,7 +151,7 @@ DevTrack/
 | `PATCH` | `/api/issues/:id` | Update issue details | Implemented |
 | `DELETE` | `/api/issues/:id` | Delete an issue | Implemented |
 | `PATCH` | `/api/issues/:id/status` | Update issue workflow status | Implemented |
-| `GET` | `/api/dashboard/stats` | Get aggregated issue metrics | Planned |
+| `GET` | `/api/dashboard/stats` | Get aggregated issue metrics | Implemented |
 
 ### Authentication Flow
 
@@ -218,6 +218,36 @@ Example `POST /api/issues` request & response:
 }
 ```
 
+### Dashboard Aggregation (`GET /api/dashboard/stats`)
+
+`dashboard.service.js` executes a single MongoDB `$facet` aggregation pipeline (with an optional `$match` on `createdBy` when `scope=mine`) to compute total counts, `byStatus`, `byPriority`, `byType`, `resolvedThisWeek` (`resolvedAt >= 7 days ago`), and `recentIssues` (top 5 newest issues with `$lookup` projecting only `{ id, name }`) in one round trip. Missing enum keys are zero-filled in JavaScript from `issue.constants.js`.
+
+Example `GET /api/dashboard/stats?scope=all` response (`200 OK`):
+
+```json
+{
+  "success": true,
+  "message": "Dashboard statistics loaded",
+  "data": {
+    "scope": "all",
+    "totals": {
+      "total": 4,
+      "open": 1,
+      "inProgress": 1,
+      "resolved": 1,
+      "closed": 1,
+      "resolvedThisWeek": 1,
+      "resolutionRate": 50
+    },
+    "byStatus": { "open": 1, "in_progress": 1, "resolved": 1, "closed": 1 },
+    "byPriority": { "low": 1, "medium": 1, "high": 1, "critical": 1 },
+    "byType": { "bug": 3, "task": 1 },
+    "recentIssues": [],
+    "generatedAt": "2026-12-19T06:00:00.000Z"
+  }
+}
+```
+
 ## Screenshots
 
 <!-- TODO: Add application screenshots in docs/screenshots/ and link them here -->
@@ -234,7 +264,7 @@ See [docs/code0-usage.md](docs/code0-usage.md) for structured logs of AI-assiste
 ## Known Limitations
 
 <!-- TODO: Document known limitations as features are built -->
-- Issue CRUD and dashboard statistics endpoints are currently Phase 3–4 placeholders.
+- Single-role developer workspace (all authenticated users can view issues, while only creators can edit/delete/transition their own).
 
 ## Future Improvements
 
