@@ -3,7 +3,36 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>DevTrack - Developer Issue &amp; Bug Tracker</title>
+    <meta name="color-scheme" content="light dark" />
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%234f46e5'/><text x='16' y='22' font-size='18' text-anchor='middle' fill='white' font-family='sans-serif' font-weight='bold'>D</text></svg>"
+    />
+    <title>DevTrack — Developer Issue &amp; Bug Tracker</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    <script>
+      (function () {
+        try {
+          var stored = localStorage.getItem('devtrack-theme');
+          var meta = document.querySelector('meta[name="color-scheme"]');
+          var prefersDark =
+            window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var resolved = stored === 'dark' || stored === 'light' ? stored : prefersDark ? 'dark' : 'light';
+          if (meta) {
+            meta.content = stored === 'dark' || stored === 'light' ? stored : 'light dark';
+          }
+          document.documentElement.classList.toggle('dark', resolved === 'dark');
+        } catch {
+          // Ignore storage errors in restricted browsing contexts.
+        }
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>
