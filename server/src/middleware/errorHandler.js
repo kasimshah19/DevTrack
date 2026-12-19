@@ -39,8 +39,11 @@ export function errorHandler(err, _req, res, _next) {
     message = err.name === 'TokenExpiredError' ? 'Token has expired' : 'Invalid token';
   }
 
-  // Hide unexpected internal error details outside development.
+  // Log unexpected internal errors outside test runs, while hiding details from clients.
   if (statusCode === 500 && !err.isOperational) {
+    if (env.NODE_ENV !== 'test') {
+      console.error('Unhandled error:', err);
+    }
     message = 'Internal server error';
   }
 
