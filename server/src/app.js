@@ -4,7 +4,6 @@ import helmet from 'helmet';
 import morgan from 'morgan';
 import { env } from './config/env.js';
 import routes from './routes/index.js';
-import { authLimiter } from './middleware/rateLimiter.js';
 import { notFound } from './middleware/notFound.js';
 import { errorHandler } from './middleware/errorHandler.js';
 
@@ -18,7 +17,6 @@ if (env.NODE_ENV === 'development') {
   app.use(morgan('dev'));
 }
 
-app.use('/api/auth', authLimiter);
 app.use('/api', routes);
 
 app.use(notFound);
