@@ -52,6 +52,6 @@
 
 ## Results
 
-- **Backend Vitest Suite (`npm test --prefix server`):** `4` test files (`health.test.js`, `errorHandler.test.js`, `auth.test.js`, `issues.test.js`), **`48 passed` (0 skipped)**.
+- **Backend Vitest Suite (`npm test --prefix server`):** `4` test files (`health.test.js`, `errorHandler.test.js`, `auth.test.js`, `issues.test.js`), **`49 passed` (0 skipped)**.
 - **ESLint (`npm run lint`):** `0` errors on both `server/` and `client/`.
 - **Frontend Build (`npm run build --prefix client`):** `vite build` succeeded cleanly.

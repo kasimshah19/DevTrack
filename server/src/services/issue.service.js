@@ -21,9 +21,10 @@ function assertOwner(issue, userId) {
 }
 
 export async function createIssue(userId, data) {
+  const priorityRank = PRIORITY_RANK[data.priority] ?? PRIORITY_RANK.medium;
   const issue = await Issue.create({
     ...data,
-    priorityRank: PRIORITY_RANK[data.priority || 'medium'],
+    priorityRank,
     createdBy: userId,
   });
 
@@ -90,7 +91,14 @@ export async function updateIssue(issueId, userId, data) {
     throw new AppError('Closed issues cannot be edited', 409);
   }
 
-  Object.assign(issue, data);
+  // Explicitly pick editable fields as defense-in-depth against direct service calls.
+  const editableFields = ['title', 'description', 'type', 'priority'];
+  for (const field of editableFields) {
+    if (data[field] !== undefined) {
+      issue[field] = data[field];
+    }
+  }
+
   await issue.save();
   await issue.populate('createdBy', CREATOR_FIELDS);
   return issue.toJSON();

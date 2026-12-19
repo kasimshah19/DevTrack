@@ -37,51 +37,56 @@ Verified the Phase 1 architecture and error-handling contract, kept `app.js` mod
 ## 2. API Development
 
 ### Objective
-Review `server/src/services/auth.service.js` and `server/src/middleware/auth.js` for security issues, and identify missing edge-case test coverage in `server/tests/auth.test.js`.
+Review `server/src/controllers/issue.controller.js`, `server/src/services/issue.service.js`, and `server/tests/auth.test.js` for separation of concerns, security, and edge-case coverage.
 
 ### Code0 Usage (prompt + suggestion)
-- **Prompt:**
+- **Prompt (Auth):**
   > Review our Phase 2 authentication implementation in DevTrack:
   > 1. Review server/src/services/auth.service.js and server/src/middleware/auth.js for security issues or edge-case bugs.
   > 2. Which auth edge cases are not covered yet by tests in server/tests/auth.test.js?
+- **Prompt (Issues API):**
+  > Review server/src/controllers/issue.controller.js and server/src/services/issue.service.js in DevTrack. Are business rules and HTTP concerns properly separated? Are there any missing edge cases or error-handling gaps?
 - **CodeZero Suggestion:**
-  - Rated `auth.service.js` **B+**, `auth.js` **A**, and test coverage **B** (overall **A-**).
-  - Flagged potential concerns in `auth.service.js` and `auth.js` (e.g., `authHeader.split(' ')` when no space is present, `loginSchema` lacking password complexity regex, `""` passing Zod `.min(1)` on login, and `generateToken` without a fallback).
-  - Identified 7 missing test cases: concurrent duplicate registration race, empty password / non-string login payload, malformed `Authorization` header (missing `Bearer` or token), boundary lengths (51-char name / 73-char password), and rate-limit lockout (`429`).
+  - Confirmed controllers are thin and delegate business rules cleanly to services, and identified 5 useful auth edge-case tests (boundary lengths, concurrent duplicate registration, empty/non-string login payloads, malformed `Authorization` headers, deleted-user JWT).
+  - For Issues API, claimed the controller/routes lacked Zod validation, `updateIssue` allowed arbitrary `status` mutation via `Object.assign`, `page`/`limit` were unvalidated, empty `search` was unguarded, and `createIssue` lacked `PRIORITY_RANK` fallback safety.
 
 ### Independent Verification
-- Verified against the actual code:
-  - `'Bearer'.split(' ')` returns `['Bearer']` (`token = undefined`) and `if (scheme !== 'Bearer' || !token)` safely returns `401` without throwing.
-  - Zod `.string().min(1)` rejects `""` with `400`, not `401`.
-  - `loginSchema` intentionally omits registration complexity regex so login remains decoupled from future password-policy changes.
-  - `env.js` validates `JWT_SECRET` (min 16 chars) at startup, so a fallback secret in `generateToken` would weaken security.
-  - Confirmed the missing edge-case tests (concurrent duplicate email `409`, boundary lengths `400`, empty/non-string login `400`, malformed `Authorization` headers `401`, and deleted-user token `401`) are valuable additions.
+- Verified against `server/src/routes/issue.routes.js` and `server/src/validators/issue.validator.js` that CodeZero missed route-level Zod validation: `validate(...)` already validates `req.body`, `req.query` (`page >= 1`, `limit 1–50`), and `req.params`, and `updateIssueSchema` uses `.strict()` to reject `status` on `PATCH /api/issues/:id` (`400`).
+- Verified `listIssues` already guards empty `search` with `if (search)`.
+- Confirmed two legitimate defense-in-depth improvements in `issue.service.js`: using `?? PRIORITY_RANK.medium` in `createIssue` and explicitly picking editable fields in `updateIssue` so direct service calls cannot mutate `status` or `createdBy`.
 
 ### Changes Implemented (accepted/modified/rejected)
-- **Accepted:** Added 5 edge-case tests to `server/tests/auth.test.js` covering boundary lengths, concurrent duplicate registration (`201` + `409`), empty/non-string login payloads, malformed `Authorization` headers, and deleted-user JWT rejection.
-- **Rejected:** Adding a fallback `JWT_SECRET`, adding password complexity regex to `loginSchema`, and altering `authHeader.split(' ')` (already safe).
+- **Accepted:** Added 5 auth edge-case tests to `server/tests/auth.test.js`, added defense-in-depth field picking in `updateIssue` and `?? PRIORITY_RANK.medium` in `createIssue`, and added a test confirming `status` is rejected on `PATCH /api/issues/:id`.
+- **Rejected:** Adding duplicate route validation inside controllers, adding soft-delete or optimistic concurrency locking, and restricting `GET /api/issues/:id` to owners only (all authenticated developers should be able to view tracked issues).
 
 ### Final Outcome
-Verified all auth security controls and expanded `server/tests/auth.test.js` from 12 to 17 tests (25 total backend tests passing).
+Verified clean controller/service separation, caught inaccurate AI claims via direct code inspection, strengthened defense-in-depth in `issue.service.js`, and expanded backend tests.
 
 ---
 
 ## 3. Database Integration
 
 ### Objective
-TO BE FILLED after real usage
+Review `server/src/models/Issue.js` against the queries in `server/src/services/issue.service.js` to verify Mongoose indexes, schema validations, and `priorityRank` sorting design.
 
 ### Code0 Usage (prompt + suggestion)
-TO BE FILLED after real usage
+- **Prompt:**
+  > Review server/src/models/Issue.js against the queries in server/src/services/issue.service.js. Are the Mongoose indexes, schema validations, and priorityRank sorting design appropriate, or are there any gaps?
+- **CodeZero Suggestion:**
+  - Confirmed enums, field lengths, `timestamps`, `createdBy` ref, and `priorityRank` pre-save sync are well-structured.
+  - Claimed `populate('createdBy', CREATOR_FIELDS)` would crash `listIssues`/`createIssue`/`getIssueById`, and suggested adding standalone `priorityRank: 1`, `createdBy: 1`, `title: 1 (unique)`, and `resolutionNote: 1` indexes.
 
 ### Independent Verification
-TO BE FILLED after real usage
+- Verified via Vitest (`49 passed`) and live MongoDB Atlas queries that `issue.populate('createdBy', 'name email')` is valid Mongoose syntax and executes without error.
+- Verified in `Issue.js` that `createdBy` already has `index: true` plus `{ createdBy: 1, status: 1 }`, and `{ priorityRank: -1, createdAt: -1 }` already covers `SORT_MAP.priority` (making a standalone `priorityRank: 1` index redundant).
+- Rejected `title: unique` because multiple issues in a bug tracker can legitimately share similar or identical titles.
 
 ### Changes Implemented (accepted/modified/rejected)
-TO BE FILLED after real usage
+- **Accepted:** Kept the existing single-field (`status`, `priority`, `type`, `createdBy`) and compound (`{ priorityRank: -1, createdAt: -1 }`, `{ createdBy: 1, status: 1 }`) indexes as verified.
+- **Rejected:** Removing `CREATOR_FIELDS` from `populate`, adding redundant `priorityRank: 1` / `resolutionNote: 1` indexes, and adding a `unique` constraint on `title`.
 
 ### Final Outcome
-TO BE FILLED after real usage
+Confirmed the `Issue` schema validations, `priorityRank` sort strategy, and MongoDB indexes match the query patterns in `issue.service.js` without redundant index overhead.
 
 ---
 

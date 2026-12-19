@@ -249,6 +249,19 @@ describe('Issues API', () => {
       expect(res.status).toBe(409);
       expect(res.body.message).toBe('Closed issues cannot be edited');
     });
+
+    it('14b. rejects status mutation on PATCH /api/issues/:id with 400', async () => {
+      const { user, token } = await getAuthToken();
+      const issue = await createTestIssue(user.id, { status: 'open' });
+
+      const res = await request(app)
+        .patch(`/api/issues/${issue.id}`)
+        .set('Authorization', `Bearer ${token}`)
+        .send({ status: 'resolved' });
+
+      expect(res.status).toBe(400);
+      expect(res.body.success).toBe(false);
+    });
   });
 
   describe('DELETE /api/issues/:id', () => {
