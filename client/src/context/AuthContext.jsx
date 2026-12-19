@@ -62,6 +62,23 @@ export function AuthProvider({ children }) {
     };
   }, []);
 
+  // Keep auth state synchronized if token is removed or changed in another browser tab.
+  useEffect(() => {
+    const handleStorage = (e) => {
+      if (e.key !== 'token') return;
+      const nextToken = readStoredToken();
+      if (!nextToken) {
+        setToken(null);
+        setUser(null);
+      } else {
+        setToken(nextToken);
+      }
+    };
+
+    window.addEventListener('storage', handleStorage);
+    return () => window.removeEventListener('storage', handleStorage);
+  }, []);
+
   const persistSession = useCallback((authToken, userData) => {
     writeStoredToken(authToken);
     setToken(authToken);
