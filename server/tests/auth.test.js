@@ -58,6 +58,32 @@ describe('Authentication API', () => {
       expect(fields).toContain('email');
       expect(fields).toContain('password');
     });
+
+    it('rejects boundary-exceeding name (51 chars) and password (73 chars) with 400', async () => {
+      const res = await request(app)
+        .post('/api/auth/register')
+        .send({
+          name: 'a'.repeat(51),
+          email: 'boundary@example.com',
+          password: `${'a'.repeat(72)}1`,
+        });
+
+      expect(res.status).toBe(400);
+      expect(res.body.success).toBe(false);
+      const fields = res.body.errors.map((e) => e.field);
+      expect(fields).toContain('name');
+      expect(fields).toContain('password');
+    });
+
+    it('handles concurrent duplicate email registrations cleanly with 409', async () => {
+      const [resA, resB] = await Promise.all([
+        request(app).post('/api/auth/register').send(validPayload),
+        request(app).post('/api/auth/register').send(validPayload),
+      ]);
+
+      const statuses = [resA.status, resB.status].sort((a, b) => a - b);
+      expect(statuses).toEqual([201, 409]);
+    });
   });
 
   describe('POST /api/auth/login', () => {
@@ -109,6 +135,20 @@ describe('Authentication API', () => {
       expect(res.body.success).toBe(true);
       expect(res.body.data.user.email).toBe(validPayload.email);
     });
+
+    it('rejects empty password or non-string login payload with 400', async () => {
+      const emptyRes = await request(app)
+        .post('/api/auth/login')
+        .send({ email: validPayload.email, password: '' });
+      expect(emptyRes.status).toBe(400);
+      expect(emptyRes.body.success).toBe(false);
+
+      const typeRes = await request(app)
+        .post('/api/auth/login')
+        .send({ email: 12345, password: 'Password1' });
+      expect(typeRes.status).toBe(400);
+      expect(typeRes.body.success).toBe(false);
+    });
   });
 
   describe('GET /api/auth/me', () => {
@@ -155,6 +195,33 @@ describe('Authentication API', () => {
       expect(res.status).toBe(401);
       expect(res.body.success).toBe(false);
       expect(res.body.message).toBe('Session expired, please log in again');
+    });
+
+    it('returns 401 for malformed Authorization headers', async () => {
+      const basicRes = await request(app)
+        .get('/api/auth/me')
+        .set('Authorization', 'Basic abc123');
+      expect(basicRes.status).toBe(401);
+      expect(basicRes.body.message).toBe('Invalid authorization header format');
+
+      const missingTokenRes = await request(app)
+        .get('/api/auth/me')
+        .set('Authorization', 'Bearer');
+      expect(missingTokenRes.status).toBe(401);
+      expect(missingTokenRes.body.message).toBe('Invalid authorization header format');
+    });
+
+    it('returns 401 when the token belongs to a deleted user', async () => {
+      const { user, token } = await getAuthToken(validPayload);
+      await User.findByIdAndDelete(user.id);
+
+      const res = await request(app)
+        .get('/api/auth/me')
+        .set('Authorization', `Bearer ${token}`);
+
+      expect(res.status).toBe(401);
+      expect(res.body.success).toBe(false);
+      expect(res.body.message).toBe('User no longer exists');
     });
   });
 });

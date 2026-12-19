@@ -37,19 +37,32 @@ Verified the Phase 1 architecture and error-handling contract, kept `app.js` mod
 ## 2. API Development
 
 ### Objective
-TO BE FILLED after real usage
+Review `server/src/services/auth.service.js` and `server/src/middleware/auth.js` for security issues, and identify missing edge-case test coverage in `server/tests/auth.test.js`.
 
 ### Code0 Usage (prompt + suggestion)
-TO BE FILLED after real usage
+- **Prompt:**
+  > Review our Phase 2 authentication implementation in DevTrack:
+  > 1. Review server/src/services/auth.service.js and server/src/middleware/auth.js for security issues or edge-case bugs.
+  > 2. Which auth edge cases are not covered yet by tests in server/tests/auth.test.js?
+- **CodeZero Suggestion:**
+  - Rated `auth.service.js` **B+**, `auth.js` **A**, and test coverage **B** (overall **A-**).
+  - Flagged potential concerns in `auth.service.js` and `auth.js` (e.g., `authHeader.split(' ')` when no space is present, `loginSchema` lacking password complexity regex, `""` passing Zod `.min(1)` on login, and `generateToken` without a fallback).
+  - Identified 7 missing test cases: concurrent duplicate registration race, empty password / non-string login payload, malformed `Authorization` header (missing `Bearer` or token), boundary lengths (51-char name / 73-char password), and rate-limit lockout (`429`).
 
 ### Independent Verification
-TO BE FILLED after real usage
+- Verified against the actual code:
+  - `'Bearer'.split(' ')` returns `['Bearer']` (`token = undefined`) and `if (scheme !== 'Bearer' || !token)` safely returns `401` without throwing.
+  - Zod `.string().min(1)` rejects `""` with `400`, not `401`.
+  - `loginSchema` intentionally omits registration complexity regex so login remains decoupled from future password-policy changes.
+  - `env.js` validates `JWT_SECRET` (min 16 chars) at startup, so a fallback secret in `generateToken` would weaken security.
+  - Confirmed the missing edge-case tests (concurrent duplicate email `409`, boundary lengths `400`, empty/non-string login `400`, malformed `Authorization` headers `401`, and deleted-user token `401`) are valuable additions.
 
 ### Changes Implemented (accepted/modified/rejected)
-TO BE FILLED after real usage
+- **Accepted:** Added 5 edge-case tests to `server/tests/auth.test.js` covering boundary lengths, concurrent duplicate registration (`201` + `409`), empty/non-string login payloads, malformed `Authorization` headers, and deleted-user JWT rejection.
+- **Rejected:** Adding a fallback `JWT_SECRET`, adding password complexity regex to `loginSchema`, and altering `authHeader.split(' ')` (already safe).
 
 ### Final Outcome
-TO BE FILLED after real usage
+Verified all auth security controls and expanded `server/tests/auth.test.js` from 12 to 17 tests (25 total backend tests passing).
 
 ---
 
