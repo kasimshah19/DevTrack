@@ -46,6 +46,16 @@ html {
   scroll-behavior: smooth;
 }
 
+::selection {
+  background-color: rgba(99, 102, 241, 0.22);
+  color: inherit;
+}
+
+.landing-noise {
+  background-image: radial-gradient(rgba(148, 163, 184, 0.14) 0.5px, transparent 0.5px);
+  background-size: 16px 16px;
+}
+
 body {
   font-family: var(--font-sans);
   background-color: var(--surface-bg);
