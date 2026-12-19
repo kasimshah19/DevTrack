@@ -54,8 +54,8 @@ A full-stack MERN developer issue and bug tracking system built with clean layer
 - **Issue Management:** Create, list, view, edit, and delete bugs or tasks with `type` (`bug`, `task`), `priority` (`low`, `medium`, `high`, `critical`), and `status` (`open`, `in_progress`, `resolved`, `closed`).
 - **Workflow and Business Rules:** Enforced state transitions (`open -> in_progress -> resolved -> closed` and `resolved -> in_progress`), mandatory `resolutionNote` when resolving, automatic `resolvedAt` timestamping/clearing, closed-issue edit lock, and creator-only ownership checks.
 - **Search and Filters:** Debounced regex-safe title search, filtering by `status`, `priority`, `type`, and `mine=true`, priority/date sorting, and URL-persisted pagination.
-- **Dashboard:** `All` vs `My` scope toggle, 4 clickable KPI stat cards, SVG `DonutChart`, priority/type `BarList`, `ProgressRing` resolution rate, 5 newest recent issues, and collapsible API/DB health status.
-- **UI/UX:** Light and dark mode with no-flash initialization, responsive mobile drawer (`360px`–`1440px+`), keyboard-accessible modals (`Escape` + focus trap), loading skeletons, and toast notifications.
+- **Dashboard (`/dashboard`):** `All` vs `My` scope toggle, 4 clickable KPI stat cards, SVG `DonutChart`, priority/type `BarList`, `ProgressRing` resolution rate, 5 newest recent issues, and collapsible API/DB health status.
+- **UI/UX & Public Landing (`/`):** Public landing page at `/` with product preview, workflow stepper, and silent API warm-up; light and dark mode with no-flash initialization, responsive mobile drawer (`360px`–`1440px+`), keyboard-accessible modals (`Escape` + focus trap), loading skeletons, and toast notifications.
 
 ## Tech Stack
 
@@ -387,6 +387,12 @@ All endpoints are mounted under `/api`. See [docs/postman/DevTrack.postman_colle
 
 <!-- TODO: add screenshot -->
 ![Tests Passing](docs/screenshots/09-tests-passing.png)
+
+<!-- TODO: add screenshot -->
+![Landing Page Light Mode](docs/screenshots/10-landing-light.png)
+
+<!-- TODO: add screenshot -->
+![Landing Page Dark Mode](docs/screenshots/11-landing-dark.png)
 
 See [docs/screenshots/README.md](docs/screenshots/README.md) for capture guidelines.
 
