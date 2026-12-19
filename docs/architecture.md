@@ -24,6 +24,28 @@ flowchart LR
   Controllers -->|next err| ErrorHandler[Central Error Handler]
 ```
 
+```mermaid
+sequenceDiagram
+  autonumber
+  participant Browser as Browser (DashboardPage)
+  participant Hook as useHealthCheck Hook
+  participant Axios as Axios (services/api.js)
+  participant MW as Express Middleware (helmet, cors, json)
+  participant Ctrl as health.controller.js
+  participant DB as config/db.js (getDbStatus)
+
+  Browser->>Hook: Mount / Click Refresh
+  Hook->>Axios: fetchHealth() -> GET /api/health
+  Axios->>MW: HTTP GET /api/health
+  MW->>Ctrl: Route to getHealth
+  Ctrl->>DB: Read mongoose.connection.readyState
+  DB-->>Ctrl: "connected" (or "disconnected")
+  Ctrl-->>MW: sendSuccess(200 or 503, data)
+  MW-->>Axios: JSON { success, message, data }
+  Axios-->>Hook: Normalized response / error
+  Hook-->>Browser: Update System Status card
+```
+
 ## Request Flow
 
 1. Incoming requests pass through `helmet`, `cors`, `express.json` (with body size limit), and `morgan` (outside `test` mode).

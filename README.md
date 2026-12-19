@@ -4,15 +4,23 @@ DevTrack is a full-stack MERN (MongoDB, Express.js, React.js, Node.js) applicati
 
 > **Status:** Initial project scaffold complete. Feature modules (authentication, issue CRUD, dashboard analytics) are scheduled for upcoming phases.
 
+## Development Progress
+
+- [x] **Phase 1:** Backend & Frontend Foundation (Express API, MongoDB health check, global error handler, Vitest suite, React + Tailwind design system, dark/light theme, System Status dashboard)
+- [ ] **Phase 2:** Authentication (JWT register/login/me, protected routes)
+- [ ] **Phase 3:** Issue CRUD (create, list, filter, update status, delete)
+- [ ] **Phase 4:** Dashboard Statistics & Polish
+
 ## Features
 
-- **Implemented (Scaffold)**
-  - Layered Express API (`routes -> controllers -> services -> models`) with centralized error handling
+- **Implemented (Phase 1)**
+  - Layered Express API (`routes -> controllers -> services -> models`) with `sendSuccess` response helper and centralized error handling
+  - MongoDB connection management with live status reporting (`GET /api/health` returning `200` when connected or `503` degraded)
   - Environment variable validation at startup using Zod
-  - Security middleware (`helmet`, `cors`, `express-rate-limit` on auth routes)
-  - React + Vite + Tailwind CSS client with React Router and Axios interceptors
-  - Automated backend test harness using Vitest, Supertest, and `mongodb-memory-server`
-- **Planned (TODO)**
+  - Security middleware (`helmet`, `cors`, `express-rate-limit` on `/api/auth`, 10 KB JSON body limit)
+  - React + Vite + Tailwind CSS v4 frontend with dark/light mode toggle, reusable UI components, error boundary, and live System Status dashboard
+  - Automated backend test suite using Vitest, Supertest, and `mongodb-memory-server`
+- **Planned (Phases 2–4)**
   - [ ] JWT authentication (register, login, protected routes)
   - [ ] Issue creation, filtering, search, status transitions, and deletion
   - [ ] Dashboard statistics and status breakdown
