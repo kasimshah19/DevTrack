@@ -9,8 +9,18 @@ A full-stack MERN developer issue and bug tracking system built with clean layer
 ![Tests](https://img.shields.io/badge/Tests-76%20passing-16A34A)
 ![License](https://img.shields.io/badge/License-MIT-blue)
 
+## Live Demo
+
+- **Frontend (Vercel):** https://devtrack-six-beige.vercel.app
+- **Backend API (Render):** https://devtrack-fryx.onrender.com/api ([Health Check](https://devtrack-fryx.onrender.com/api/health))
+- **Demo Account:** `demo1@devtrack.com` / `Demo1234` *(or register a new account)*
+
+> [!NOTE]
+> The backend runs on Render's free tier and may take 30–60 seconds to wake up on the first request after inactivity.
+
 ## Table of Contents
 
+- [Live Demo](#live-demo)
 - [Project Description](#project-description)
 - [Features](#features)
 - [Tech Stack](#tech-stack)
@@ -22,6 +32,7 @@ A full-stack MERN developer issue and bug tracking system built with clean layer
 - [Setup and Installation](#setup-and-installation)
 - [Running the App](#running-the-app)
 - [Running Tests](#running-tests)
+- [Deployment](#deployment)
 - [API Reference](#api-reference)
 - [Screenshots](#screenshots)
 - [AI Development Experience with Code0](#ai-development-experience-with-code0)
@@ -238,6 +249,14 @@ stateDiagram-v2
 
 See [docs/testing.md](docs/testing.md) for the full requirement mapping, mutation sanity checks, and manual checklist.
 
+## Deployment
+
+| Component | Platform | Root Directory | Build Command | Start / Output | Required Env Var Names |
+| --- | --- | --- | --- | --- | --- |
+| Frontend | Vercel | `client` | `npm run build` | `dist` (`client/vercel.json` SPA rewrite `/(.*) -> /index.html`) | `VITE_API_URL` |
+| Backend API | Render | `server` | `npm install` | `npm start` | `NODE_ENV`, `PORT`, `MONGODB_URI`, `JWT_SECRET`, `JWT_EXPIRES_IN`, `CLIENT_URL` |
+| Database | MongoDB Atlas | — | — | Managed cluster (`0.0.0.0/0` network access for Render) | — |
+
 ## API Reference
 
 All endpoints are mounted under `/api`. See [docs/postman/DevTrack.postman_collection.json](docs/postman/DevTrack.postman_collection.json) and [docs/postman/README.md](docs/postman/README.md) to import and test all 11 endpoints in Postman.
@@ -398,6 +417,7 @@ Antigravity (AI coding assistant) was also used for project scaffolding and impl
 - Automated tests cover the backend API (`76` Vitest + Supertest tests); frontend UI has no automated unit tests and relies on ESLint, `vite build`, and manual browser testing.
 - Concurrent identical status updates by the same owner use last-write-wins semantics when both requests read the same initial state before saving.
 - `ErrorBoundary` fallback, `429` rate-limit UI toast, slow-network DevTools throttling, and mid-action backend-stopped toast were not manually triggered in the browser pass.
+- MongoDB Atlas Network Access allows `0.0.0.0/0` so Render's dynamic outbound IPs can connect (acceptable for this demo; restrict to static egress IPs in production).
 
 ## Future Improvements
 
@@ -410,9 +430,15 @@ Antigravity (AI coding assistant) was also used for project scaffolding and impl
 ## Author
 
 - **Name:** FAKIR MOHAMMAD KASIM SALIM SHAH
+- **Live App:** https://devtrack-six-beige.vercel.app
 - **GitHub:** <!-- ADD -->
 - **LinkedIn:** <!-- ADD -->
 - **Email:** <!-- ADD -->
+
+**Suggested GitHub Repo "About" Description & Topics:**
+- *Description:* `Full-stack MERN Developer Issue & Bug Tracking System with JWT auth, enforced status workflows, and live MongoDB aggregation analytics.`
+- *Website:* `https://devtrack-six-beige.vercel.app`
+- *Topics:* `mern`, `react`, `express`, `mongodb`, `vite`, `tailwindcss`, `issue-tracker`
 
 ## License
 
