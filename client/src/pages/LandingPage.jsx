@@ -1,4 +1,6 @@
 import { useEffect } from 'react';
+import { ArrowUp } from 'lucide-react';
+import FaqSection from '../components/landing/FaqSection.jsx';
 import FeaturesSection from '../components/landing/FeaturesSection.jsx';
 import FinalCtaSection from '../components/landing/FinalCtaSection.jsx';
 import HeroSection from '../components/landing/HeroSection.jsx';
@@ -7,14 +9,18 @@ import LandingFooter from '../components/landing/LandingFooter.jsx';
 import LandingNavbar from '../components/landing/LandingNavbar.jsx';
 import ProblemSolutionSection from '../components/landing/ProblemSolutionSection.jsx';
 import TechStackSection from '../components/landing/TechStackSection.jsx';
+import TrustStrip from '../components/landing/TrustStrip.jsx';
 import WorkflowSection from '../components/landing/WorkflowSection.jsx';
 import { useAuth } from '../hooks/useAuth.js';
+import { useScrollSpy } from '../hooks/useScrollSpy.js';
 import { fetchHealth } from '../services/health.service.js';
 
 const WARMUP_KEY = 'devtrack-api-warmed';
+const SECTION_IDS = ['features', 'workflow', 'how-it-works', 'tech', 'faq'];
 
 export default function LandingPage() {
   const { isAuthenticated } = useAuth();
+  const { scrolled, showTop, progress, activeId } = useScrollSpy(SECTION_IDS);
 
   // Silently wake up the Render free-tier backend once per browser session.
   useEffect(() => {
@@ -36,19 +42,42 @@ export default function LandingPage() {
         Skip to content
       </a>
 
-      <LandingNavbar isAuthenticated={isAuthenticated} />
+      <LandingNavbar
+        isAuthenticated={isAuthenticated}
+        scrolled={scrolled}
+        progress={progress}
+        activeId={activeId}
+      />
 
       <main id="landing-main">
         <HeroSection isAuthenticated={isAuthenticated} />
+        <TrustStrip />
         <ProblemSolutionSection />
+        <div className="section-divider" aria-hidden="true" />
         <FeaturesSection />
+        <div className="section-divider" aria-hidden="true" />
         <WorkflowSection />
+        <div className="section-divider" aria-hidden="true" />
         <HowItWorksSection />
+        <div className="section-divider" aria-hidden="true" />
         <TechStackSection />
+        <div className="section-divider" aria-hidden="true" />
+        <FaqSection />
         <FinalCtaSection isAuthenticated={isAuthenticated} />
       </main>
 
       <LandingFooter />
+
+      {showTop && (
+        <button
+          type="button"
+          onClick={() => window.scrollTo({ top: 0 })}
+          aria-label="Back to top"
+          className="fixed right-5 bottom-5 z-30 inline-flex h-11 w-11 items-center justify-center rounded-full border border-slate-200 bg-white/90 text-slate-700 shadow-lg backdrop-blur-md transition-all hover:border-indigo-300 hover:text-indigo-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-500 dark:border-zinc-800 dark:bg-zinc-900/90 dark:text-zinc-200 dark:hover:border-indigo-700 dark:hover:text-indigo-400"
+        >
+          <ArrowUp className="h-4 w-4" />
+        </button>
+      )}
     </div>
   );
 }
