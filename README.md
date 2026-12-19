@@ -138,6 +138,11 @@ DevTrack/
   ```bash
   npm run build --prefix client
   ```
+- **Seed demo data (development/QA only, refuses to run in `production`):**
+  ```bash
+  npm run seed --prefix server
+  ```
+  Creates two demo accounts (`demo1@devtrack.com` and `demo2@devtrack.com`, password `Demo1234`) and 25 sample issues across all types, priorities, and workflow statuses. Running it twice is safe (idempotent for the demo users' issues).
 
 ## API Endpoints
 

@@ -69,6 +69,22 @@
 | MT-08 | Mobile responsive check at `360px`, `390px`, `768px` (no horizontal overflow, drawer works) | PASS |
 | MT-09 | Keyboard accessibility (`Skip to content`, `Escape` + `Tab` focus trap in modals) | PASS |
 
+## Phase 6 Manual Acceptance Results
+
+| Test # | Area | Description | Result | Notes |
+| --- | --- | --- | --- | --- |
+| 1–5 | Dashboard | Stat cards match DB (`25` total, `9` open, `5` in progress, `6` resolved, `5` closed), card links filter `/issues`, `All`/`My` scope toggle, dark/light charts, live refresh | PASS | Verified via `curl` & Chrome against 25 seeded issues |
+| 6–9 | Issues List | Debounced case-insensitive & regex-safe search (`(paren)`, `.*`), combined filters, priority sort (`critical` first), 3-page pagination, URL persistence, empty states | PASS | Refresh on Page 2 & browser Back preserved view |
+| 10–14 | Create / Edit Form | Create redirects to detail page, inline validation blocks invalid submits (0 requests), edit prefills, non-owner & closed issues show `"You cannot edit this issue"`, double-click guard | PASS | Verified with `demo1`, `demo2`, and closed issue |
+| 15–20 | Detail Page | Stepper & allowed buttons, `open -> in_progress -> resolved (note) -> closed`, reopen clears `resolvedAt`, owner-only Edit/Delete (`403` via API), delete modal + `/issues/abc` 400/404 handling | PASS | Non-owner sees read-only note; deleted URL shows `"Issue not found"` |
+| 21–26 | Cross-cutting & E2E | Loading/empty/error states, stale-request guard, `360px`/`390px`/`768px` mobile pass, keyboard `Escape` modal close, full new-user E2E run | PASS | Cleanly restored DB after deleting E2E test issues |
+
+## Known Limitations
+
+- Single-role workspace: all authenticated users can view all issues, while only the creator can edit, delete, or change status.
+- Batching multiple `<select>` changes in a single synchronous script tick can read stale `searchParams` (normal sequential user interaction works cleanly).
+- `ErrorBoundary` fallback, `429` rate-limit UI toast, and mid-action backend-stopped status-change toast were not manually triggered in this browser pass (error normalization is verified in `api.js` and Vitest).
+
 ## Results
 
 - **Backend Vitest Suite (`npm test --prefix server`):** `5` test files (`health.test.js`, `errorHandler.test.js`, `auth.test.js`, `issues.test.js`, `dashboard.test.js`), **`63 passed` (0 skipped)**.
