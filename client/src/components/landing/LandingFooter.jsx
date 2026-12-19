@@ -38,18 +38,26 @@ export default function LandingFooter() {
             <ul className="mt-3 space-y-2 text-sm">
               <li>
                 <a
-                  href="#features"
+                  href="#what-it-does"
                   className="text-slate-600 hover:text-slate-900 dark:text-zinc-400 dark:hover:text-zinc-100"
                 >
-                  Features
+                  What it does
                 </a>
               </li>
               <li>
                 <a
-                  href="#workflow"
+                  href="#how-it-works"
                   className="text-slate-600 hover:text-slate-900 dark:text-zinc-400 dark:hover:text-zinc-100"
                 >
-                  Workflow
+                  How it works
+                </a>
+              </li>
+              <li>
+                <a
+                  href="#try-it"
+                  className="text-slate-600 hover:text-slate-900 dark:text-zinc-400 dark:hover:text-zinc-100"
+                >
+                  Try it
                 </a>
               </li>
               <li>

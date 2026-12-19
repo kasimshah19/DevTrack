@@ -1,22 +1,25 @@
-import { useEffect } from 'react';
+import { lazy, Suspense, useEffect } from 'react';
 import { ArrowUp } from 'lucide-react';
+import BugJourneySection from '../components/landing/BugJourneySection.jsx';
 import FaqSection from '../components/landing/FaqSection.jsx';
 import FeaturesSection from '../components/landing/FeaturesSection.jsx';
 import FinalCtaSection from '../components/landing/FinalCtaSection.jsx';
 import HeroSection from '../components/landing/HeroSection.jsx';
-import HowItWorksSection from '../components/landing/HowItWorksSection.jsx';
 import LandingFooter from '../components/landing/LandingFooter.jsx';
 import LandingNavbar from '../components/landing/LandingNavbar.jsx';
 import ProblemSolutionSection from '../components/landing/ProblemSolutionSection.jsx';
 import TechStackSection from '../components/landing/TechStackSection.jsx';
 import TrustStrip from '../components/landing/TrustStrip.jsx';
-import WorkflowSection from '../components/landing/WorkflowSection.jsx';
+import WhatItDoesSection from '../components/landing/WhatItDoesSection.jsx';
+import WhoIsItForSection from '../components/landing/WhoIsItForSection.jsx';
 import { useAuth } from '../hooks/useAuth.js';
 import { useScrollSpy } from '../hooks/useScrollSpy.js';
 import { fetchHealth } from '../services/health.service.js';
 
+const TryItDemoSection = lazy(() => import('../components/landing/TryItDemoSection.jsx'));
+
 const WARMUP_KEY = 'devtrack-api-warmed';
-const SECTION_IDS = ['features', 'workflow', 'how-it-works', 'tech', 'faq'];
+const SECTION_IDS = ['what-it-does', 'who-is-it-for', 'how-it-works', 'try-it', 'faq'];
 
 export default function LandingPage() {
   const { isAuthenticated } = useAuth();
@@ -52,13 +55,19 @@ export default function LandingPage() {
       <main id="landing-main">
         <HeroSection isAuthenticated={isAuthenticated} />
         <TrustStrip />
+        <WhatItDoesSection />
+        <div className="section-divider" aria-hidden="true" />
+        <WhoIsItForSection />
+        <div className="section-divider" aria-hidden="true" />
+        <BugJourneySection />
+        <div className="section-divider" aria-hidden="true" />
+        <Suspense fallback={<div className="section-pad" aria-hidden="true" />}>
+          <TryItDemoSection isAuthenticated={isAuthenticated} />
+        </Suspense>
+        <div className="section-divider" aria-hidden="true" />
         <ProblemSolutionSection />
         <div className="section-divider" aria-hidden="true" />
         <FeaturesSection />
-        <div className="section-divider" aria-hidden="true" />
-        <WorkflowSection />
-        <div className="section-divider" aria-hidden="true" />
-        <HowItWorksSection />
         <div className="section-divider" aria-hidden="true" />
         <TechStackSection />
         <div className="section-divider" aria-hidden="true" />

@@ -4,29 +4,29 @@ import { useScrollReveal } from '../../hooks/useScrollReveal.js';
 
 const FAQS = [
   {
-    q: 'What is DevTrack?',
-    a: 'DevTrack is a full-stack MERN issue and bug tracking application built for logging, prioritising, filtering, and resolving bugs and tasks with live dashboard analytics.',
+    q: 'What is DevTrack and what is it used for?',
+    a: 'DevTrack is a web app for reporting bugs and tasks, setting priorities, tracking status from Open to Closed, and viewing live team progress.',
   },
   {
     q: 'Who can edit or delete an issue?',
-    a: 'All authenticated users can view tracked issues across the workspace, while only the user who created an issue can edit it, delete it, or transition its status.',
+    a: 'Anyone logged in can view all issues, while only the person who created an issue can edit, delete, or change its status.',
   },
   {
     q: 'How does the status workflow work?',
-    a: 'Issues follow an enforced state machine: Open -> In Progress -> Resolved -> Closed (or reopened from Resolved to In Progress). Resolving requires a resolution note, and invalid jumps such as Open -> Closed return 409 Conflict.',
+    a: 'Issues move in order: Open -> In Progress -> Resolved -> Closed. Resolving requires a note, and invalid jumps like Open -> Closed are blocked.',
   },
   {
     q: 'What is the tech stack?',
-    a: 'The frontend uses React 19, Vite 6, Tailwind CSS v4, React Router, and Axios on Vercel. The backend uses Node.js, Express 5, Mongoose 8, Zod, JWT, and bcryptjs on Render with MongoDB Atlas.',
+    a: 'DevTrack uses React, Vite, and Tailwind CSS on the frontend, with Node.js, Express, MongoDB, JWT, and Zod on the backend.',
   },
   {
     q: 'Is this production software?',
-    a: 'DevTrack is a portfolio and internship assessment project. It runs on free-tier cloud hosting, so the Render backend may take 30-60 seconds to wake up on the first visit after inactivity.',
+    a: 'It is a portfolio and assessment project on free-tier hosting, so the backend may take 30-60 seconds to wake up on your first visit.',
   },
 ];
 
 /**
- * Accessible FAQ accordion covering common questions honestly.
+ * Accessible FAQ accordion covering common questions in plain English.
  */
 export default function FaqSection() {
   const { ref, visible } = useScrollReveal();
