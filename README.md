@@ -270,8 +270,11 @@ See [docs/code0-usage.md](docs/code0-usage.md) for structured logs of AI-assiste
 
 ## Known Limitations
 
-<!-- TODO: Document known limitations as features are built -->
 - Single-role developer workspace (all authenticated users can view issues, while only creators can edit/delete/transition their own).
+- No refresh tokens, email verification, or password-reset flow (JWT expires after `JWT_EXPIRES_IN`).
+- Dashboard `recentIssues` is capped at the 5 newest issues without pagination.
+- Automated tests cover the backend API (`76` Vitest + Supertest tests); frontend UI is verified via ESLint, `vite build`, and manual browser testing.
+- Concurrent identical status updates by the same owner use last-write-wins semantics when both requests read the same initial state.
 
 ## Future Improvements
 
