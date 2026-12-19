@@ -30,7 +30,15 @@
 | TC-17 | Auth | `GET /api/auth/me` without token | `401 Unauthorized` | Passed |
 | TC-18 | Auth | `GET /api/auth/me` with invalid/tampered token | `401 Unauthorized` (`Invalid token`) | Passed |
 | TC-19 | Auth | `GET /api/auth/me` with expired token | `401 Unauthorized` (`Session expired, please log in again`) | Passed |
-| TC-20 | Issues | Issue CRUD & Dashboard stats | Implemented in Phases 3–4 | TODO |
+| TC-20 | Issues | Create issue (`POST /api/issues`) defaults & auth guard | `201 Created`, defaults applied, `401` without token | Passed |
+| TC-21 | Issues | Create issue validation & strict unknown-field rejection | `400 Bad Request` on missing/forbidden fields | Passed |
+| TC-22 | Issues | List issues with pagination, case-insensitive & regex-safe search | `200 OK` with pagination metadata | Passed |
+| TC-23 | Issues | Filters (`status`, `priority`, `type`, `mine=true`) & `sort=priority` | `200 OK`, `critical` ordered first | Passed |
+| TC-24 | Issues | Get by ID (`200`), invalid ObjectId (`400`), unknown ID (`404`) | Correct status codes | Passed |
+| TC-25 | Issues | Owner edit (`200`), non-owner (`403`), closed edit (`409`) | Ownership & closed lock enforced | Passed |
+| TC-26 | Issues | Owner delete (`200` + removed from DB), non-owner (`403`) | Ownership enforced | Passed |
+| TC-27 | Issues | Status workflow transitions (`open->in_progress`, `409` invalid, `resolved` note & `resolvedAt`, reopen clears, non-owner `403`) | All transition rules enforced | Passed |
+| TC-28 | Dashboard | `GET /api/dashboard/stats` | Implemented in Phase 4 | TODO |
 
 ## Manual Test Checklist
 
@@ -38,11 +46,12 @@
 - [x] Frontend loads at `http://localhost:5173` without console errors
 - [x] User can register, auto-login, see dashboard greeting, and persist session across refresh
 - [x] User can log out, get redirected to `/login` when visiting `/`, and log back in
-- [ ] TODO (Phase 3): User can create, filter, update, and delete issues from the UI
+- [x] User can create, search, filter, transition status, resolve with note, edit, and delete issues from the UI
+- [x] Non-owner user sees Edit/Delete hidden and read-only notice on another user's issue
 - [ ] TODO (Phase 4): Dashboard reflects live issue counts
 
 ## Results
 
-- **Backend Vitest Suite (`npm test --prefix server`):** `3` test files (`health.test.js`, `errorHandler.test.js`, `auth.test.js`), **`20 passed` (0 skipped)**.
+- **Backend Vitest Suite (`npm test --prefix server`):** `4` test files (`health.test.js`, `errorHandler.test.js`, `auth.test.js`, `issues.test.js`), **`48 passed` (0 skipped)**.
 - **ESLint (`npm run lint`):** `0` errors on both `server/` and `client/`.
 - **Frontend Build (`npm run build --prefix client`):** `vite build` succeeded cleanly.

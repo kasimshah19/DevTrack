@@ -100,6 +100,43 @@ sequenceDiagram
   Ctrl-->>Client: 200 { success: true, data: { user } }
 ```
 
+## Issue Status Workflow (Phase 3)
+
+### State Machine
+
+```mermaid
+stateDiagram-v2
+  [*] --> open
+  open --> in_progress
+  in_progress --> resolved: resolutionNote required
+  resolved --> closed
+  resolved --> in_progress: clears resolvedAt & note
+  closed --> [*]
+```
+
+### Change Status to Resolved (`PATCH /api/issues/:id/status`)
+
+```mermaid
+sequenceDiagram
+  autonumber
+  participant Client as React Client (ResolveModal)
+  participant MW as protect + validate(updateStatusSchema)
+  participant Ctrl as issue.controller.js
+  participant Svc as issue.service.js
+  participant DB as Issue Model (MongoDB)
+
+  Client->>MW: PATCH /api/issues/:id/status { status: "resolved", resolutionNote }
+  MW->>Ctrl: Validated params & body + req.user
+  Ctrl->>Svc: changeIssueStatus(id, req.user.id, body)
+  Svc->>DB: Issue.findById(id)
+  DB-->>Svc: Issue doc (or 404)
+  Svc->>Svc: assertOwner() & check ALLOWED_TRANSITIONS
+  Svc->>DB: Save status="resolved", resolutionNote, resolvedAt=now
+  DB-->>Svc: Populated issue
+  Svc-->>Ctrl: Issue JSON
+  Ctrl-->>Client: 200 { success: true, message: "Issue status updated", data: { issue } }
+```
+
 ## Error Handling Approach
 
 All errors flow to `src/middleware/errorHandler.js`, which normalizes:

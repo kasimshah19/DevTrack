@@ -8,7 +8,7 @@ DevTrack is a full-stack MERN (MongoDB, Express.js, React.js, Node.js) applicati
 
 - [x] **Phase 1:** Backend & Frontend Foundation (Express API, MongoDB health check, global error handler, Vitest suite, React + Tailwind design system, dark/light theme, System Status dashboard)
 - [x] **Phase 2:** Authentication (JWT register/login/me, bcrypt hashing, rate-limited auth endpoints, protected routes, split-screen auth UI)
-- [ ] **Phase 3:** Issue CRUD (create, list, filter, update status, delete)
+- [x] **Phase 3:** Issue Management (Issue CRUD, regex-safe search, multi-filter & priority sort, pagination, ownership checks, status workflow)
 - [ ] **Phase 4:** Dashboard Statistics & Polish
 
 ## Features
@@ -145,12 +145,12 @@ DevTrack/
 | `POST` | `/api/auth/register` | Register a new user | Implemented |
 | `POST` | `/api/auth/login` | Authenticate user and return JWT | Implemented |
 | `GET` | `/api/auth/me` | Get current authenticated user | Implemented |
-| `GET` | `/api/issues` | List issues with filtering/pagination | Planned |
-| `POST` | `/api/issues` | Create a new issue | Planned |
-| `GET` | `/api/issues/:id` | Get a single issue by ID | Planned |
-| `PATCH` | `/api/issues/:id` | Update issue details | Planned |
-| `DELETE` | `/api/issues/:id` | Delete an issue | Planned |
-| `PATCH` | `/api/issues/:id/status` | Update issue workflow status | Planned |
+| `GET` | `/api/issues` | List issues with filtering/pagination | Implemented |
+| `POST` | `/api/issues` | Create a new issue | Implemented |
+| `GET` | `/api/issues/:id` | Get a single issue by ID | Implemented |
+| `PATCH` | `/api/issues/:id` | Update issue details | Implemented |
+| `DELETE` | `/api/issues/:id` | Delete an issue | Implemented |
+| `PATCH` | `/api/issues/:id/status` | Update issue workflow status | Implemented |
 | `GET` | `/api/dashboard/stats` | Get aggregated issue metrics | Planned |
 
 ### Authentication Flow
@@ -172,6 +172,48 @@ Example `POST /api/auth/login` request & response:
   "data": {
     "user": { "id": "...", "name": "Kasim Shah", "email": "kasim@example.com" },
     "token": "<jwt>"
+  }
+}
+```
+
+### Issue Business Rules & Status Transitions
+
+- **Ownership:** Only the issue creator (`createdBy`) can edit, delete, or transition the status of an issue (`403 Forbidden` otherwise).
+- **Closed Lock:** Issues in `closed` status cannot be edited (`409 Conflict`).
+- **Resolution Requirement:** Moving an issue to `resolved` requires a non-empty `resolutionNote` and automatically records `resolvedAt`.
+- **Reopen Behavior:** Moving `resolved -> in_progress` clears `resolvedAt` and `resolutionNote`.
+
+| From Status | Allowed Next Statuses | Notes |
+| --- | --- | --- |
+| `open` | `in_progress` | Start work |
+| `in_progress` | `resolved` | Requires `resolutionNote` |
+| `resolved` | `closed`, `in_progress` | Close or reopen |
+| `closed` | *(none)* | Terminal state |
+
+Example `POST /api/issues` request & response:
+
+```json
+// Request
+{
+  "title": "Fix login redirect loop",
+  "description": "Users get redirected twice when visiting /issues without a valid token.",
+  "type": "bug",
+  "priority": "high"
+}
+
+// Response (201 Created)
+{
+  "success": true,
+  "message": "Issue created successfully",
+  "data": {
+    "issue": {
+      "id": "...",
+      "title": "Fix login redirect loop",
+      "type": "bug",
+      "priority": "high",
+      "status": "open",
+      "createdBy": { "id": "...", "name": "Kasim Shah", "email": "kasim@example.com" }
+    }
   }
 }
 ```
