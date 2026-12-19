@@ -1,209 +1,309 @@
-# DevTrack — Developer Issue & Bug Tracking System
+# DevTrack
 
-DevTrack is a full-stack MERN (MongoDB, Express.js, React.js, Node.js) application for tracking software issues, bugs, and development tasks with clean layered architecture and automated testing.
+A full-stack MERN developer issue and bug tracking system built with clean layered architecture, strict workflow rules, and live dashboard analytics.
 
-> **Status:** Initial project scaffold complete. Feature modules (authentication, issue CRUD, dashboard analytics) are scheduled for upcoming phases.
+![Stack](https://img.shields.io/badge/Stack-MERN-4F46E5)
+![Node.js](https://img.shields.io/badge/Node.js-%3E%3D20.0.0-339933?logo=node.js&logoColor=white)
+![React](https://img.shields.io/badge/React-19.0.0-61DAFB?logo=react&logoColor=black)
+![MongoDB](https://img.shields.io/badge/MongoDB-Mongoose%208.13-47A248?logo=mongodb&logoColor=white)
+![Tests](https://img.shields.io/badge/Tests-76%20passing-16A34A)
+![License](https://img.shields.io/badge/License-MIT-blue)
 
-## Development Progress
+## Table of Contents
 
-- [x] **Phase 0:** Project Scaffold (Monorepo layout, Vite + React + Tailwind, Express + Mongoose, Vitest + Supertest, ESLint + Prettier)
-- [x] **Phase 1:** Backend & Frontend Foundation (Express API, MongoDB health check, global error handler, reusable UI components, dark/light theme)
-- [x] **Phase 2:** Authentication (JWT register/login/me, bcrypt hashing, rate-limited auth endpoints, protected routes, split-screen auth UI)
-- [x] **Phase 3:** Issue Management (Issue CRUD, regex-safe search, multi-filter & priority sort, pagination, ownership checks, status workflow)
-- [x] **Phase 4:** Dashboard Statistics (MongoDB `$facet` aggregation, SVG charts, scope toggle, auto-refresh, backend complete)
-- [x] **Phase 5 & 6:** Frontend Audit, Accessibility & Polish (lazy-loaded routes, focus-trapped modals, cross-tab token sync, responsive & theme polish)
+- [Project Description](#project-description)
+- [Features](#features)
+- [Tech Stack](#tech-stack)
+- [Application Architecture](#application-architecture)
+- [Folder Structure](#folder-structure)
+- [Business Rules](#business-rules)
+- [Status Workflow](#status-workflow)
+- [Prerequisites](#prerequisites)
+- [Setup and Installation](#setup-and-installation)
+- [Running the App](#running-the-app)
+- [Running Tests](#running-tests)
+- [API Reference](#api-reference)
+- [Screenshots](#screenshots)
+- [AI Development Experience with Code0](#ai-development-experience-with-code0)
+- [Other Tools Used](#other-tools-used)
+- [Known Limitations](#known-limitations)
+- [Future Improvements](#future-improvements)
+- [Author](#author)
+- [License](#license)
+
+## Project Description
+
+- **Problem:** Engineering teams and solo developers frequently lose track of bugs, tasks, priority levels, and resolution context when issues live across scattered notes or chat threads.
+- **Solution:** DevTrack provides a centralized issue tracker with JWT authentication, structured Zod input validation, enforced status transitions, creator-only edit/delete guards, and a single-query MongoDB aggregation dashboard.
+- **Audience:** Built for developers and small engineering teams who need a fast, predictable workflow for triaging, resolving, and auditing bugs and tasks.
 
 ## Features
 
-- **Implemented (Phase 1)**
-  - Layered Express API (`routes -> controllers -> services -> models`) with `sendSuccess` response helper and centralized error handling
-  - MongoDB connection management with live status reporting (`GET /api/health` returning `200` when connected or `503` degraded)
-  - Environment variable validation at startup using Zod
-  - Security middleware (`helmet`, `cors`, `express-rate-limit` on `/api/auth`, 10 KB JSON body limit)
-  - React + Vite + Tailwind CSS v4 frontend with dark/light mode toggle, reusable UI components, error boundary, and live System Status dashboard
-  - Automated backend test suite using Vitest, Supertest, and `mongodb-memory-server`
-- **Planned (Phases 2–4)**
-  - [ ] JWT authentication (register, login, protected routes)
-  - [ ] Issue creation, filtering, search, status transitions, and deletion
-  - [ ] Dashboard statistics and status breakdown
+- **Authentication:** User registration, login, `GET /api/auth/me` session hydration, bcrypt password hashing, JWT bearer tokens, rate-limited auth routes, protected/public-only client routes, and cross-tab logout sync.
+- **Issue Management:** Create, list, view, edit, and delete bugs or tasks with `type` (`bug`, `task`), `priority` (`low`, `medium`, `high`, `critical`), and `status` (`open`, `in_progress`, `resolved`, `closed`).
+- **Workflow and Business Rules:** Enforced state transitions (`open -> in_progress -> resolved -> closed` and `resolved -> in_progress`), mandatory `resolutionNote` when resolving, automatic `resolvedAt` timestamping/clearing, closed-issue edit lock, and creator-only ownership checks.
+- **Search and Filters:** Debounced regex-safe title search, filtering by `status`, `priority`, `type`, and `mine=true`, priority/date sorting, and URL-persisted pagination.
+- **Dashboard:** `All` vs `My` scope toggle, 4 clickable KPI stat cards, SVG `DonutChart`, priority/type `BarList`, `ProgressRing` resolution rate, 5 newest recent issues, and collapsible API/DB health status.
+- **UI/UX:** Light and dark mode with no-flash initialization, responsive mobile drawer (`360px`–`1440px+`), keyboard-accessible modals (`Escape` + focus trap), loading skeletons, and toast notifications.
 
 ## Tech Stack
 
-| Layer | Technology |
-| --- | --- |
-| Frontend | React 19, Vite, React Router, Axios, Tailwind CSS (`@tailwindcss/vite`), React Hot Toast |
-| Backend | Node.js, Express 5, Mongoose, Zod, JWT (`jsonwebtoken`), `bcryptjs` |
-| Security & Logging | `helmet`, `cors`, `express-rate-limit`, `morgan` |
-| Testing & Tooling | Vitest, Supertest, `mongodb-memory-server`, ESLint, Prettier, Concurrently |
-| Database | MongoDB |
+| Layer | Technology | Why Chosen |
+| --- | --- | --- |
+| Frontend UI | `react` (`^19.0.0`), `react-dom` (`^19.0.0`) | Component-based UI with hooks and context for clean state separation |
+| Build Tool | `vite` (`^6.2.5`), `@vitejs/plugin-react` (`^4.3.4`) | Fast local HMR and optimized production bundling |
+| Styling | `tailwindcss` (`^4.1.3`), `@tailwindcss/vite` (`^4.1.3`) | Utility-first styling with CSS variables for light/dark themes |
+| Routing & HTTP | `react-router-dom` (`^7.4.1`), `axios` (`^1.8.4`) | Declarative client routing and centralized request/error interceptors |
+| Icons & Alerts | `lucide-react` (`^1.94.0`), `react-hot-toast` (`^2.5.2`) | Lightweight SVG icons and accessible toast feedback |
+| Backend Runtime | `express` (`^5.1.0`), `Node.js` (`>=20.0.0`) | Minimal, predictable HTTP routing and middleware pipeline |
+| Database & ODM | `mongoose` (`^8.13.2`) + MongoDB | Schema validation, indexing, `populate`, and `$facet` aggregations |
+| Validation | `zod` (`^3.24.2`) | Strict request body/query/params validation with field-level errors |
+| Auth & Security | `jsonwebtoken` (`^9.0.2`), `bcryptjs` (`^3.0.2`), `helmet` (`^8.1.0`), `cors` (`^2.8.5`), `express-rate-limit` (`^7.5.0`) | Stateless JWT auth, salted password hashing, security headers, and brute-force protection |
+| Testing | `vitest` (`^3.1.1`), `supertest` (`^7.1.0`), `mongodb-memory-server` (`^10.1.4`), `@vitest/coverage-v8` (`^3.2.7`) | Fast isolated API integration tests and V8 coverage without touching Atlas |
 
 ## Application Architecture
 
-DevTrack separates the frontend (`client/`) and backend (`server/`) into independent packages. The backend follows a layered architecture (`routes -> controllers -> services -> models`) so HTTP handling, business logic, and database access remain decoupled.
+```mermaid
+flowchart LR
+  Client[React Client] -->|Axios + Bearer JWT| MW[Express Security & Rate Limit]
+  MW --> Validate[Zod validate Middleware]
+  Validate --> Routes[src/routes/]
+  Routes --> Controllers[src/controllers/]
+  Controllers --> Services[src/services/]
+  Services --> Models[src/models/]
+  Models --> DB[(MongoDB)]
+  Controllers -->|asyncHandler -> next| Err[Central errorHandler]
+```
 
-See [docs/architecture.md](docs/architecture.md) for the full request flow, error-handling model, and architecture diagram.
+**Key Design Decisions:**
+- **Service layer owns business rules:** Controllers parse HTTP params/body and send standardized responses via `sendSuccess`, while services enforce ownership, state transitions, and aggregation logic.
+- **Central error handler:** `server/src/middleware/errorHandler.js` normalizes `AppError`, `ZodError`, Mongoose `ValidationError`/`CastError`, duplicate keys (`409`), malformed JSON (`400`), oversized payloads (`413`), and JWT errors (`401`) into `{ success: false, message, errors? }`.
+- **Strict Zod validation:** Every body, query, and param schema uses `.strict()` where appropriate to reject mass assignment and unexpected query operators (e.g., `status[$ne]=open`).
+- **Stateless JWT auth:** `protect` verifies `Authorization: Bearer <token>`, loads the active user from MongoDB, and attaches `req.user`.
+
+See [docs/architecture.md](docs/architecture.md) for sequence diagrams and full flow details.
 
 ## Folder Structure
 
 ```text
 DevTrack/
-├── client/                 # React + Vite frontend
+├── client/
+│   └── src/
+│       ├── components/   # Reusable UI primitives, dashboard charts, and issue widgets
+│       ├── context/      # AuthContext and ThemeContext providers
+│       ├── hooks/        # Custom hooks for dashboard stats, issues, and health checks
+│       ├── layouts/      # MainLayout shell with responsive sidebar and header
+│       ├── pages/        # Route-level pages (Dashboard, Issues, Detail, Form, Auth, 404)
+│       ├── services/     # Axios instance and API modules (auth, issues, dashboard, health)
+│       └── utils/        # Pure formatters, constants, and client validation helpers
+├── server/
+│   ├── scripts/          # Idempotent demo database seed script (seed.js)
 │   ├── src/
-│   │   ├── components/     # Reusable UI components
-│   │   ├── context/        # React context providers
-│   │   ├── hooks/          # Custom React hooks
-│   │   ├── layouts/        # Page layout wrappers
-│   │   ├── pages/          # Route-level page components
-│   │   ├── services/       # Axios API client and endpoint helpers
-│   │   ├── utils/          # Frontend utility functions
-│   │   ├── App.jsx
-│   │   ├── index.css
-│   │   └── main.jsx
-│   ├── .env.example
-│   └── package.json
-├── server/                 # Express + Mongoose backend
-│   ├── src/
-│   │   ├── config/         # Environment validation & MongoDB connection
-│   │   ├── controllers/    # HTTP request/response handlers
-│   │   ├── middleware/     # Error handler, 404, Zod validator, auth guard
-│   │   ├── models/         # Mongoose schemas
-│   │   ├── routes/         # Express route definitions
-│   │   ├── services/       # Business logic layer
-│   │   ├── utils/          # AppError & asyncHandler
-│   │   ├── validators/     # Zod request schemas
-│   │   ├── app.js          # Express app setup (exported for tests)
-│   │   └── server.js       # DB connection & HTTP server entrypoint
-│   ├── tests/              # Vitest + Supertest integration tests
-│   ├── .env.example
-│   └── package.json
-├── docs/                   # Architecture, Code0 usage log, testing docs, screenshots
-├── .editorconfig
-├── .gitignore
-├── .prettierrc
-└── package.json            # Root convenience scripts
+│   │   ├── config/       # Zod-validated env loader (env.js) and Mongoose setup (db.js)
+│   │   ├── constants/    # Shared issue enums and ALLOWED_TRANSITIONS map
+│   │   ├── controllers/  # Thin HTTP handlers delegating to services
+│   │   ├── middleware/   # protect, validate, rateLimiter, notFound, errorHandler
+│   │   ├── models/       # User and Issue Mongoose schemas, indexes, and hooks
+│   │   ├── routes/       # Express route definitions mounted under /api
+│   │   ├── services/     # Business rules, MongoDB queries, and $facet aggregation
+│   │   ├── utils/        # AppError, asyncHandler, apiResponse, escapeRegex
+│   │   └── validators/   # Zod schemas for auth, issues, and dashboard queries
+│   └── tests/            # Vitest + Supertest integration test suites
+└── docs/                 # Architecture, testing, Postman collection, screenshots, Code0 log
+```
+
+## Business Rules
+
+| Rule | Enforced In | Test That Proves It (`server/tests/`) |
+| --- | --- | --- |
+| Passwords are salted & hashed with bcrypt before save | `server/src/models/User.js` | `tests/auth.test.js`: `stores password hashed in the database (not plain text)` |
+| Unknown email and wrong password return identical `401` message | `server/src/services/auth.service.js` | `tests/auth.test.js`: `rejects unknown email with 401 and the same message as wrong password` |
+| Auth endpoints rate-limited (20 req / 15 min) | `server/src/middleware/rateLimiter.js` | `tests/security-and-contract.test.js`: `returns 429 on the 21st login attempt when rate limiting is active` |
+| Only the issue creator can edit, delete, or change status | `server/src/services/issue.service.js` (`assertOwner`) | `tests/issues.test.js`: `13. another user gets 403 on update`, `16. another user gets 403 on delete`, `23. another user cannot change status (403)` |
+| Closed issues cannot be edited (`409`) | `server/src/services/issue.service.js` (`updateIssue`) | `tests/issues.test.js`: `14. closed issue cannot be edited (409)` |
+| Status changes must follow `ALLOWED_TRANSITIONS` (`open -> closed` blocked) | `server/src/constants/issue.constants.js`, `issue.service.js` | `tests/issues.test.js`: `18. open -> closed is rejected (409) with a helpful message`, `21. resolved -> closed works; closed -> anything is rejected` |
+| Resolving requires a non-empty `resolutionNote` and sets `resolvedAt` | `server/src/validators/issue.validator.js`, `issue.service.js` | `tests/issues.test.js`: `19. resolving without resolutionNote returns 400 on field resolutionNote`, `20. resolving with a note sets status resolved, stores note, and sets resolvedAt` |
+| Reopening (`resolved -> in_progress`) clears `resolvedAt` and `resolutionNote` | `server/src/services/issue.service.js` | `tests/issues.test.js`: `22. resolved -> in_progress (reopen) clears resolvedAt and resolutionNote` |
+| Search escapes regex special characters (`(`, `.*`) | `server/src/utils/escapeRegex.js` | `tests/issues.test.js`: `7. search with regex special characters like "(" or ".*" does not crash and matches literally` |
+| Dashboard stats zero-fill missing enum counts and hide creator email | `server/src/services/dashboard.service.js` | `tests/dashboard.test.js`: `2. empty database returns all zeros...`, `9. recentIssues returns max 5, newest first, with createdBy containing only id and name` |
+
+## Status Workflow
+
+```mermaid
+stateDiagram-v2
+  [*] --> open
+  open --> in_progress
+  in_progress --> resolved: resolutionNote required
+  resolved --> closed
+  resolved --> in_progress: clears resolvedAt & note
+  closed --> [*]
 ```
 
 ## Prerequisites
 
-- Node.js (v20+ recommended)
-- npm (v10+ recommended)
-- MongoDB (local instance or MongoDB Atlas connection string)
+- **Node.js:** `>= 20.0.0` (verified on `v24.19.0`)
+- **npm:** `>= 10.0.0` (verified on `11.17.0`)
+- **MongoDB:** MongoDB Atlas cluster or local MongoDB instance (`mongodb://127.0.0.1:27017/devtrack`)
 
 ## Setup and Installation
 
-1. Clone the repository and install all dependencies:
+1. **Clone the repository and install all dependencies:**
 
    ```bash
+   git clone https://github.com/kasimshah19/DevTrack.git
+   cd DevTrack
    npm run install:all
    ```
 
-2. Configure environment variables:
-   - Copy `server/.env.example` to `server/.env` and update values as needed.
-   - Copy `client/.env.example` to `client/.env` and update values as needed.
+2. **Configure environment variables:**
 
-## Environment Variables
+   Copy `server/.env.example` to `server/.env` and `client/.env.example` to `client/.env`:
 
-### Server (`server/.env`)
+   ```bash
+   # Windows PowerShell
+   Copy-Item server/.env.example server/.env
+   Copy-Item client/.env.example client/.env
+   ```
 
-| Variable | Description | Default / Example |
-| --- | --- | --- |
-| `PORT` | Port the Express API listens on | `5000` |
-| `MONGODB_URI` | MongoDB connection string | `mongodb://127.0.0.1:27017/devtrack` |
-| `JWT_SECRET` | Secret key for signing JWTs (min 16 chars) | `change-this-to-a-long-random-secret` |
-| `JWT_EXPIRES_IN` | JWT expiration duration | `7d` |
-| `CLIENT_URL` | Allowed CORS origin for the frontend | `http://localhost:5173` |
-| `NODE_ENV` | Runtime environment (`development`, `production`, `test`) | `development` |
+   **`server/.env` variables:**
 
-### Client (`client/.env`)
+   | Variable | Example / Default | Purpose |
+   | --- | --- | --- |
+   | `PORT` | `5000` | Express server port |
+   | `MONGODB_URI` | `mongodb://127.0.0.1:27017/devtrack` | MongoDB local or Atlas connection string |
+   | `JWT_SECRET` | `change-this-to-a-long-random-secret` | Secret key (minimum 16 chars) used to sign/verify JWTs |
+   | `JWT_EXPIRES_IN` | `7d` | JWT expiration duration |
+   | `CLIENT_URL` | `http://localhost:5173` | Allowed CORS origin for the React frontend |
+   | `NODE_ENV` | `development` | Runtime mode (`development`, `test`, `production`) |
 
-| Variable | Description | Default / Example |
-| --- | --- | --- |
-| `VITE_API_URL` | Base URL for backend API requests | `http://localhost:5000/api` |
+   **`client/.env` variables:**
 
-## How to Run
+   | Variable | Example / Default | Purpose |
+   | --- | --- | --- |
+   | `VITE_API_URL` | `http://localhost:5000/api` | Base URL for Axios requests to the Express API |
 
-- **Run both server and client in development mode:**
+## Running the App
+
+- **Start both server and client in development mode:**
+
   ```bash
   npm run dev
   ```
-- **Run backend tests:**
-  ```bash
-  npm test
-  ```
-- **Run ESLint on both server and client:**
-  ```bash
-  npm run lint
-  ```
-- **Build client for production:**
-  ```bash
-  npm run build --prefix client
-  ```
-- **Seed demo data (development/QA only, refuses to run in `production`):**
+
+  - Frontend: `http://localhost:5173`
+  - Backend API: `http://localhost:5000/api`
+  - Health check: `http://localhost:5000/api/health`
+
+- **Seed demo data (optional, demo data only):**
+
   ```bash
   npm run seed --prefix server
   ```
-  Creates two demo accounts (`demo1@devtrack.com` and `demo2@devtrack.com`, password `Demo1234`) and 25 sample issues across all types, priorities, and workflow statuses. Running it twice is safe (idempotent for the demo users' issues).
 
-## API Endpoints
+  Creates 2 demo users and 25 sample issues (refuses to run when `NODE_ENV=production`):
+  - `demo1@devtrack.com` / `Demo1234`
+  - `demo2@devtrack.com` / `Demo1234`
 
-| Method | Endpoint | Description | Status |
+- **Production build (client):**
+
+  ```bash
+  npm run build --prefix client
+  ```
+
+## Running Tests
+
+- **Run backend integration tests (Vitest + Supertest + `mongodb-memory-server`):**
+
+  ```bash
+  npm test
+  ```
+
+  Latest verified run: **6 test files, 76 passed (0 failed, 0 skipped)** in `10.41s`–`11.49s` across 3 consecutive runs.
+
+- **Run tests with V8 coverage:**
+
+  ```bash
+  npm run test:coverage --prefix server
+  ```
+
+  Latest verified coverage: **96.05% statements / 86.95% branches / 96.77% functions / 96.05% lines** across `server/src/`.
+
+- **Run ESLint across server and client:**
+
+  ```bash
+  npm run lint
+  ```
+
+  Latest verified run: **0 errors, 0 warnings**.
+
+See [docs/testing.md](docs/testing.md) for the full requirement mapping, mutation sanity checks, and manual checklist.
+
+## API Reference
+
+All endpoints are mounted under `/api`. See [docs/postman/DevTrack.postman_collection.json](docs/postman/DevTrack.postman_collection.json) and [docs/postman/README.md](docs/postman/README.md) to import and test all 11 endpoints in Postman.
+
+| Method | Path | Auth | Purpose |
 | --- | --- | --- | --- |
-| `GET` | `/api/health` | Health check endpoint | Implemented |
-| `POST` | `/api/auth/register` | Register a new user | Implemented |
-| `POST` | `/api/auth/login` | Authenticate user and return JWT | Implemented |
-| `GET` | `/api/auth/me` | Get current authenticated user | Implemented |
-| `GET` | `/api/issues` | List issues with filtering/pagination | Implemented |
-| `POST` | `/api/issues` | Create a new issue | Implemented |
-| `GET` | `/api/issues/:id` | Get a single issue by ID | Implemented |
-| `PATCH` | `/api/issues/:id` | Update issue details | Implemented |
-| `DELETE` | `/api/issues/:id` | Delete an issue | Implemented |
-| `PATCH` | `/api/issues/:id/status` | Update issue workflow status | Implemented |
-| `GET` | `/api/dashboard/stats` | Get aggregated issue metrics | Implemented |
+| `GET` | `/api/health` | No | API and MongoDB connection health check (`200` or `503`) |
+| `POST` | `/api/auth/register` | No | Register a new user and return JWT |
+| `POST` | `/api/auth/login` | No | Authenticate user and return JWT |
+| `GET` | `/api/auth/me` | Yes | Return the currently authenticated user |
+| `GET` | `/api/issues` | Yes | List issues with search, filters, sorting, and pagination |
+| `POST` | `/api/issues` | Yes | Create a new issue (`status` defaults to `open`) |
+| `GET` | `/api/issues/:id` | Yes | Fetch a single issue by ID |
+| `PATCH` | `/api/issues/:id` | Yes | Update title, description, type, or priority (owner only, not closed) |
+| `DELETE` | `/api/issues/:id` | Yes | Delete an issue (owner only) |
+| `PATCH` | `/api/issues/:id/status` | Yes | Transition issue status according to `ALLOWED_TRANSITIONS` |
+| `GET` | `/api/dashboard/stats` | Yes | Return aggregated KPIs, breakdowns, and 5 recent issues (`scope=all\|mine`) |
 
-### Authentication Flow
-
-1. **Register (`POST /api/auth/register`):** Validates `name`, `email`, and `password` with Zod, hashes the password via `bcryptjs` (cost factor 10) in `User` pre-save hook, stores the user, and returns `{ user, token }` (`201 Created`).
-2. **Login (`POST /api/auth/login`):** Validates credentials, verifies the bcrypt hash, signs a JWT (`{ sub: userId }`) with `JWT_SECRET` and `JWT_EXPIRES_IN`, and returns `{ user, token }` (`200 OK`) or a generic `401 Invalid email or password`.
-3. **Protected Requests (`GET /api/auth/me`):** Client attaches `Authorization: Bearer <token>` via Axios interceptor; `protect` middleware verifies the JWT, loads the user, and attaches `req.user`.
-
-Example `POST /api/auth/login` request & response:
+**Example: Register (`POST /api/auth/register`)**
 
 ```json
 // Request
-{ "email": "kasim@example.com", "password": "Password1" }
+{
+  "name": "Kasim Shah",
+  "email": "kasim@example.com",
+  "password": "Password1"
+}
+
+// Response (201 Created)
+{
+  "success": true,
+  "message": "Account created successfully",
+  "data": {
+    "user": { "id": "676...", "name": "Kasim Shah", "email": "kasim@example.com" },
+    "token": "<jwt-token>"
+  }
+}
+```
+
+**Example: Login (`POST /api/auth/login`)**
+
+```json
+// Request
+{
+  "email": "kasim@example.com",
+  "password": "Password1"
+}
 
 // Response (200 OK)
 {
   "success": true,
   "message": "Logged in successfully",
   "data": {
-    "user": { "id": "...", "name": "Kasim Shah", "email": "kasim@example.com" },
-    "token": "<jwt>"
+    "user": { "id": "676...", "name": "Kasim Shah", "email": "kasim@example.com" },
+    "token": "<jwt-token>"
   }
 }
 ```
 
-### Issue Business Rules & Status Transitions
-
-- **Ownership:** Only the issue creator (`createdBy`) can edit, delete, or transition the status of an issue (`403 Forbidden` otherwise).
-- **Closed Lock:** Issues in `closed` status cannot be edited (`409 Conflict`).
-- **Resolution Requirement:** Moving an issue to `resolved` requires a non-empty `resolutionNote` and automatically records `resolvedAt`.
-- **Reopen Behavior:** Moving `resolved -> in_progress` clears `resolvedAt` and `resolutionNote`.
-
-| From Status | Allowed Next Statuses | Notes |
-| --- | --- | --- |
-| `open` | `in_progress` | Start work |
-| `in_progress` | `resolved` | Requires `resolutionNote` |
-| `resolved` | `closed`, `in_progress` | Close or reopen |
-| `closed` | *(none)* | Terminal state |
-
-Example `POST /api/issues` request & response:
+**Example: Create Issue (`POST /api/issues`)**
 
 ```json
-// Request
+// Request (Authorization: Bearer <token>)
 {
-  "title": "Fix login redirect loop",
-  "description": "Users get redirected twice when visiting /issues without a valid token.",
+  "title": "Fix login timeout on slow connections",
+  "description": "Requests fail before retry banner renders when latency exceeds 5s.",
   "type": "bug",
   "priority": "high"
 }
@@ -214,69 +314,106 @@ Example `POST /api/issues` request & response:
   "message": "Issue created successfully",
   "data": {
     "issue": {
-      "id": "...",
-      "title": "Fix login redirect loop",
+      "id": "676...",
+      "title": "Fix login timeout on slow connections",
       "type": "bug",
       "priority": "high",
-      "status": "open",
-      "createdBy": { "id": "...", "name": "Kasim Shah", "email": "kasim@example.com" }
+      "status": "open"
     }
   }
 }
 ```
 
-### Dashboard Aggregation (`GET /api/dashboard/stats`)
-
-`dashboard.service.js` executes a single MongoDB `$facet` aggregation pipeline (with an optional `$match` on `createdBy` when `scope=mine`) to compute total counts, `byStatus`, `byPriority`, `byType`, `resolvedThisWeek` (`resolvedAt >= 7 days ago`), and `recentIssues` (top 5 newest issues with `$lookup` projecting only `{ id, name }`) in one round trip. Missing enum keys are zero-filled in JavaScript from `issue.constants.js`.
-
-Example `GET /api/dashboard/stats?scope=all` response (`200 OK`):
+**Example: Change Status (`PATCH /api/issues/:id/status`) & Error Response**
 
 ```json
+// Request
 {
-  "success": true,
-  "message": "Dashboard statistics loaded",
-  "data": {
-    "scope": "all",
-    "totals": {
-      "total": 4,
-      "open": 1,
-      "inProgress": 1,
-      "resolved": 1,
-      "closed": 1,
-      "resolvedThisWeek": 1,
-      "resolutionRate": 50
-    },
-    "byStatus": { "open": 1, "in_progress": 1, "resolved": 1, "closed": 1 },
-    "byPriority": { "low": 1, "medium": 1, "high": 1, "critical": 1 },
-    "byType": { "bug": 3, "task": 1 },
-    "recentIssues": [],
-    "generatedAt": "2026-12-19T06:00:00.000Z"
-  }
+  "status": "resolved",
+  "resolutionNote": "Increased Axios timeout to 10s and added retry banner."
+}
+
+// Error Response (409 Conflict — e.g. invalid transition open -> closed)
+{
+  "success": false,
+  "message": "Cannot transition issue from \"open\" to \"closed\""
 }
 ```
 
 ## Screenshots
 
-<!-- TODO: Add application screenshots in docs/screenshots/ and link them here -->
-*TO BE ADDED once UI features are implemented.*
+<!-- TODO: add screenshot -->
+![Login Page](docs/screenshots/01-login.png)
 
-## Testing and Results
+<!-- TODO: add screenshot -->
+![Register Page](docs/screenshots/02-register.png)
 
-See [docs/testing.md](docs/testing.md) for the test strategy, planned test cases, and verification results.
+<!-- TODO: add screenshot -->
+![Dashboard Light Mode](docs/screenshots/03-dashboard-light.png)
+
+<!-- TODO: add screenshot -->
+![Dashboard Dark Mode](docs/screenshots/04-dashboard-dark.png)
+
+<!-- TODO: add screenshot -->
+![Issues List](docs/screenshots/05-issues-list.png)
+
+<!-- TODO: add screenshot -->
+![Issue Detail](docs/screenshots/06-issue-detail.png)
+
+<!-- TODO: add screenshot -->
+![Create Issue Form](docs/screenshots/07-create-issue.png)
+
+<!-- TODO: add screenshot -->
+![Mobile Responsive View](docs/screenshots/08-mobile.png)
+
+<!-- TODO: add screenshot -->
+![Tests Passing](docs/screenshots/09-tests-passing.png)
+
+See [docs/screenshots/README.md](docs/screenshots/README.md) for capture guidelines.
 
 ## AI Development Experience with Code0
 
-See [docs/code0-usage.md](docs/code0-usage.md) for structured logs of AI-assisted development activities, verification steps, and outcomes.
+<!-- TO BE WRITTEN BY AUTHOR -->
+Placeholder: Describe in 3–4 sentences how Code0 was used for architecture review, security checks, debugging, and test verification, and how suggestions were independently verified before accepting or rejecting them.
+
+Full activity log: [docs/code0-usage.md](docs/code0-usage.md)
+
+| # | Activity | Code0 helped with | What I verified independently | Outcome |
+| --- | --- | --- | --- | --- |
+| 1 | Architecture Review | TBD | TBD | TBD |
+| 2 | API Development | TBD | TBD | TBD |
+| 3 | Database Integration | TBD | TBD | TBD |
+| 4 | Debugging | TBD | TBD | TBD |
+| 5 | Testing | TBD | TBD | TBD |
+
+## Other Tools Used
+
+Antigravity (AI coding assistant) was also used for project scaffolding and implementation; the author reviewed all generated code, verified behavior with automated and manual checks, and can explain every file.
 
 ## Known Limitations
 
-- Single-role developer workspace (all authenticated users can view issues, while only creators can edit/delete/transition their own).
-- No refresh tokens, email verification, or password-reset flow (JWT expires after `JWT_EXPIRES_IN`).
+- Single-role developer workspace: all authenticated users can view all issues, while only the creator can edit, delete, or transition their own issues.
+- No refresh tokens, email verification, or password-reset flow (`JWT` expires after `JWT_EXPIRES_IN`).
 - Dashboard `recentIssues` is capped at the 5 newest issues without pagination.
-- Automated tests cover the backend API (`76` Vitest + Supertest tests); frontend UI is verified via ESLint, `vite build`, and manual browser testing.
-- Concurrent identical status updates by the same owner use last-write-wins semantics when both requests read the same initial state.
+- Automated tests cover the backend API (`76` Vitest + Supertest tests); frontend UI has no automated unit tests and relies on ESLint, `vite build`, and manual browser testing.
+- Concurrent identical status updates by the same owner use last-write-wins semantics when both requests read the same initial state before saving.
+- `ErrorBoundary` fallback, `429` rate-limit UI toast, slow-network DevTools throttling, and mid-action backend-stopped toast were not manually triggered in the browser pass.
 
 ## Future Improvements
 
-<!-- TODO: Document future enhancements after MVP completion -->
-- Role-based access control, issue comments, activity audit trail, and email notifications.
+- Multi-project workspaces and team-level role-based access control
+- Issue assignees, comments, and activity audit history
+- Refresh token rotation, email verification, and password reset
+- Automated frontend component tests (React Testing Library / Playwright)
+- GitHub Actions CI pipeline for lint, tests, and production builds
+
+## Author
+
+- **Name:** FAKIR MOHAMMAD KASIM SALIM SHAH
+- **GitHub:** <!-- ADD -->
+- **LinkedIn:** <!-- ADD -->
+- **Email:** <!-- ADD -->
+
+## License
+
+This project is licensed under the MIT License — see [LICENSE](LICENSE) for details.
