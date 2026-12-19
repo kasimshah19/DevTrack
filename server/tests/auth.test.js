@@ -76,6 +76,7 @@ describe('Authentication API', () => {
     });
 
     it('handles concurrent duplicate email registrations cleanly with 409', async () => {
+      await User.init();
       const [resA, resB] = await Promise.all([
         request(app).post('/api/auth/register').send(validPayload),
         request(app).post('/api/auth/register').send(validPayload),
