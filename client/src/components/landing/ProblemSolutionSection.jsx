@@ -30,9 +30,10 @@ export default function ProblemSolutionSection() {
 
   return (
     <section
+      id="why"
       ref={ref}
       aria-labelledby="problem-solution-heading"
-      className={`reveal-section section-pad bg-slate-100/60 dark:bg-zinc-900/25 ${
+      className={`reveal-section section-pad section-tinted scroll-mt-24 ${
         visible ? 'reveal-visible' : ''
       }`}
     >
@@ -45,7 +46,7 @@ export default function ProblemSolutionSection() {
             id="problem-solution-heading"
             className="mt-2 text-[clamp(1.6rem,3vw,2.25rem)] font-semibold tracking-[-0.02em] text-slate-900 dark:text-zinc-100"
           >
-            From scattered threads to clear ownership
+            From scattered notes to clear ownership
           </h2>
           <p className="mt-2.5 text-sm text-slate-600 sm:text-base dark:text-zinc-400">
             Replace ad-hoc bug notes with one structured system for status, priority, and resolution.

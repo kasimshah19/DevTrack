@@ -37,7 +37,7 @@ export default function WhoIsItForSection() {
       id="who-is-it-for"
       ref={ref}
       aria-labelledby="who-is-it-for-heading"
-      className={`reveal-section section-pad scroll-mt-24 bg-slate-100/60 dark:bg-zinc-900/25 ${
+      className={`reveal-section section-pad scroll-mt-24 ${
         visible ? 'reveal-visible' : ''
       }`}
     >

@@ -19,11 +19,23 @@ import { fetchHealth } from '../services/health.service.js';
 const TryItDemoSection = lazy(() => import('../components/landing/TryItDemoSection.jsx'));
 
 const WARMUP_KEY = 'devtrack-api-warmed';
-const SECTION_IDS = ['what-it-does', 'who-is-it-for', 'how-it-works', 'try-it', 'faq'];
+const SECTION_IDS = [
+  'why',
+  'what-it-does',
+  'how-it-works',
+  'try-it',
+  'features',
+  'who-is-it-for',
+  'tech',
+  'faq',
+];
 
 export default function LandingPage() {
   const { isAuthenticated } = useAuth();
   const { scrolled, showTop, progress, activeId } = useScrollSpy(SECTION_IDS);
+
+  const navActiveId =
+    activeId === 'who-is-it-for' || activeId === 'tech' ? 'features' : activeId;
 
   // Silently wake up the Render free-tier backend once per browser session.
   useEffect(() => {
@@ -49,15 +61,15 @@ export default function LandingPage() {
         isAuthenticated={isAuthenticated}
         scrolled={scrolled}
         progress={progress}
-        activeId={activeId}
+        activeId={navActiveId}
       />
 
       <main id="landing-main">
         <HeroSection isAuthenticated={isAuthenticated} />
         <TrustStrip />
-        <WhatItDoesSection />
+        <ProblemSolutionSection />
         <div className="section-divider" aria-hidden="true" />
-        <WhoIsItForSection />
+        <WhatItDoesSection />
         <div className="section-divider" aria-hidden="true" />
         <BugJourneySection />
         <div className="section-divider" aria-hidden="true" />
@@ -65,9 +77,9 @@ export default function LandingPage() {
           <TryItDemoSection isAuthenticated={isAuthenticated} />
         </Suspense>
         <div className="section-divider" aria-hidden="true" />
-        <ProblemSolutionSection />
-        <div className="section-divider" aria-hidden="true" />
         <FeaturesSection />
+        <div className="section-divider" aria-hidden="true" />
+        <WhoIsItForSection />
         <div className="section-divider" aria-hidden="true" />
         <TechStackSection />
         <div className="section-divider" aria-hidden="true" />
