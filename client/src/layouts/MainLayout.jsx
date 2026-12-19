@@ -7,7 +7,7 @@ import { ROUTES } from '../utils/constants.js';
 
 const NAV_ITEMS = [
   { to: ROUTES.DASHBOARD, label: 'Dashboard', icon: LayoutDashboard, end: true },
-  { to: ROUTES.ISSUES, label: 'Issues', icon: ListTodo, end: true },
+  { to: ROUTES.ISSUES, label: 'Issues', icon: ListTodo, end: false },
   { to: ROUTES.ISSUE_NEW, label: 'New Issue', icon: CirclePlus, end: true },
 ];
 
@@ -66,7 +66,8 @@ export default function MainLayout() {
     navigate(ROUTES.LOGIN, { replace: true });
   };
 
-  const pageTitle = PAGE_TITLES[pathname] || 'Issue Details';
+  const pageTitle =
+    PAGE_TITLES[pathname] || (pathname.endsWith('/edit') ? 'Edit Issue' : 'Issue Details');
   const initials = getInitials(user?.name);
 
   const sidebarContent = (
@@ -98,13 +99,15 @@ export default function MainLayout() {
               key={item.to}
               to={item.to}
               end={item.end}
-              className={({ isActive }) =>
-                `flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors duration-150 ${
-                  isActive
+              className={({ isActive }) => {
+                const active =
+                  item.to === ROUTES.ISSUES ? isActive && pathname !== ROUTES.ISSUE_NEW : isActive;
+                return `flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors duration-150 ${
+                  active
                     ? 'bg-indigo-50 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300'
                     : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-zinc-400 dark:hover:bg-zinc-800/70 dark:hover:text-zinc-100'
-                }`
-              }
+                }`;
+              }}
             >
               <Icon className="h-4 w-4 shrink-0" />
               <span>{item.label}</span>
@@ -138,7 +141,7 @@ export default function MainLayout() {
             </button>
           </div>
         )}
-        <p className="font-mono text-xs text-slate-500 dark:text-zinc-500">Phase 2 · Auth Ready</p>
+        <p className="font-mono text-xs text-slate-500 dark:text-zinc-500">Phase 3 · Issues</p>
       </div>
     </div>
   );

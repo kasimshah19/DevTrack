@@ -37,6 +37,7 @@ export default function App() {
                   <Route path={ROUTES.ISSUES} element={<IssuesPage />} />
                   <Route path={ROUTES.ISSUE_NEW} element={<IssueFormPage />} />
                   <Route path={ROUTES.ISSUE_DETAIL} element={<IssueDetailPage />} />
+                  <Route path={ROUTES.ISSUE_EDIT} element={<IssueFormPage />} />
                 </Route>
               </Route>
 
