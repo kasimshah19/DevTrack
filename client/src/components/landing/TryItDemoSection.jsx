@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { AlertTriangle, ArrowRight, CheckCircle2, Plus } from 'lucide-react';
+import { AlertTriangle, ArrowRight, CheckCircle2, Inbox, Plus, Sparkles, Trash2 } from 'lucide-react';
 import Button from '../ui/Button.jsx';
+import { useCountUp } from '../../hooks/useCountUp.js';
 import { useScrollReveal } from '../../hooks/useScrollReveal.js';
 import { ROUTES } from '../../utils/constants.js';
 
@@ -33,7 +34,7 @@ const INITIAL_ITEMS = [
 ];
 
 /**
- * Client-side interactive sandbox demonstrating issue creation and workflow rules.
+ * Client-side interactive sandbox with animated stat pills, empty state, and rule hints.
  * @param {{ isAuthenticated: boolean }} props
  */
 export default function TryItDemoSection({ isAuthenticated }) {
@@ -46,6 +47,14 @@ export default function TryItDemoSection({ isAuthenticated }) {
   const [resolvingId, setResolvingId] = useState(null);
   const [noteInput, setNoteInput] = useState('');
 
+  const openTarget = items.filter((i) => i.status === 'Open').length;
+  const inProgressTarget = items.filter((i) => i.status === 'In Progress').length;
+  const resolvedTarget = items.filter((i) => i.status === 'Resolved').length;
+
+  const openCount = useCountUp(openTarget, visible, 260);
+  const inProgressCount = useCountUp(inProgressTarget, visible, 260);
+  const resolvedCount = useCountUp(resolvedTarget, visible, 260);
+
   const handleCreate = (event) => {
     event.preventDefault();
     const trimmed = title.trim();
@@ -54,7 +63,7 @@ export default function TryItDemoSection({ isAuthenticated }) {
       return;
     }
     if (items.length >= 5) {
-      setFeedback({ type: 'error', text: 'Demo limit reached (max 5 issues). Reload to reset.' });
+      setFeedback({ type: 'error', text: 'Demo limit reached (max 5 issues). Remove one or reload.' });
       return;
     }
     setItems((prev) => [
@@ -87,13 +96,11 @@ export default function TryItDemoSection({ isAuthenticated }) {
     }
   };
 
-  const handleInvalidClose = (item) => {
-    if (item.status === 'Open') {
-      setFeedback({
-        type: 'error',
-        text: 'Cannot move from Open to Closed. Allowed next: In Progress',
-      });
-    }
+  const handleInvalidClose = () => {
+    setFeedback({
+      type: 'error',
+      text: 'Cannot move from Open to Closed. Allowed next: In Progress',
+    });
   };
 
   const handleConfirmResolve = (itemId) => {
@@ -112,18 +119,17 @@ export default function TryItDemoSection({ isAuthenticated }) {
     setFeedback({ type: 'success', text: 'Issue marked Resolved with your resolution note.' });
   };
 
-  const openCount = items.filter((i) => i.status === 'Open').length;
-  const inProgressCount = items.filter((i) => i.status === 'In Progress').length;
-  const resolvedCount = items.filter((i) => i.status === 'Resolved').length;
+  const handleRemove = (itemId) => {
+    setItems((prev) => prev.filter((row) => row.id !== itemId));
+    if (resolvingId === itemId) setResolvingId(null);
+  };
 
   return (
     <section
       id="try-it"
       ref={ref}
       aria-labelledby="try-it-heading"
-      className={`reveal-section section-pad scroll-mt-24 bg-slate-100/60 dark:bg-zinc-900/25 ${
-        visible ? 'reveal-visible' : ''
-      }`}
+      className={`reveal-section section-pad scroll-mt-24 ${visible ? 'reveal-visible' : ''}`}
     >
       <div className="mx-auto max-w-5xl px-4 sm:px-6">
         <div className="mx-auto max-w-2xl text-center">
@@ -136,28 +142,44 @@ export default function TryItDemoSection({ isAuthenticated }) {
           >
             Try DevTrack right here
           </h2>
-          <p className="mt-2.5 text-sm text-slate-600 sm:text-base dark:text-zinc-400">
+          <p className="mt-2 text-sm text-slate-600 sm:text-base dark:text-zinc-400">
             Create a sample issue and test how status transitions work.
           </p>
         </div>
 
-        <div className="mt-10 rounded-2xl border border-slate-200 bg-white p-5 shadow-md sm:p-6 dark:border-zinc-800 dark:bg-zinc-900">
+        <div className="mt-8 rounded-2xl border border-slate-200 bg-white p-5 shadow-md sm:p-6 dark:border-zinc-800 dark:bg-zinc-900">
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4 dark:border-zinc-800">
-            <span className="rounded-full border border-slate-200 bg-slate-50 px-3 py-1 font-mono text-xs text-slate-600 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-300">
-              Try it (simulation, nothing is saved)
-            </span>
-            <div className="flex items-center gap-3 font-mono text-xs">
-              <span className="text-indigo-600 dark:text-indigo-400">Open: {openCount}</span>
-              <span className="text-amber-600 dark:text-amber-400">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="rounded-full border border-slate-200 bg-slate-50 px-3 py-1 font-mono text-xs text-slate-600 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-300">
+                Try it (simulation, nothing is saved)
+              </span>
+              <button
+                type="button"
+                onClick={handleInvalidClose}
+                className="inline-flex min-h-8 items-center gap-1 rounded-full border border-red-200 bg-red-50/80 px-2.5 py-1 text-xs font-medium text-red-700 transition-colors hover:bg-red-100 dark:border-red-900/60 dark:bg-red-950/40 dark:text-red-300"
+              >
+                <Sparkles className="h-3 w-3" />
+                Try an invalid move
+              </button>
+            </div>
+
+            {/* 3 proper stat pills */}
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-indigo-200 bg-indigo-50 px-3 py-1 font-mono text-xs font-semibold text-indigo-700 dark:border-indigo-900/70 dark:bg-indigo-950/60 dark:text-indigo-300">
+                <span className="h-1.5 w-1.5 rounded-full bg-indigo-500" />
+                Open: {openCount}
+              </span>
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-200 bg-amber-50 px-3 py-1 font-mono text-xs font-semibold text-amber-800 dark:border-amber-900/70 dark:bg-amber-950/60 dark:text-amber-300">
+                <span className="h-1.5 w-1.5 rounded-full bg-amber-500" />
                 In Progress: {inProgressCount}
               </span>
-              <span className="text-emerald-600 dark:text-emerald-400">
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 font-mono text-xs font-semibold text-emerald-700 dark:border-emerald-900/70 dark:bg-emerald-950/60 dark:text-emerald-300">
+                <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
                 Resolved: {resolvedCount}
               </span>
             </div>
           </div>
 
-          {/* Mini form */}
           <form onSubmit={handleCreate} className="mt-4 grid gap-3 lg:grid-cols-[1fr_auto_auto_auto]">
             <label htmlFor="try-it-title" className="sr-only">
               Issue title
@@ -212,8 +234,7 @@ export default function TryItDemoSection({ isAuthenticated }) {
             </Button>
           </form>
 
-          {/* Live feedback banner */}
-          <div aria-live="polite" className="mt-3 min-h-6">
+          <div aria-live="polite" className="mt-3">
             {feedback && (
               <div
                 className={`flex items-center gap-2 rounded-xl border px-3.5 py-2 text-xs sm:text-sm ${
@@ -234,99 +255,118 @@ export default function TryItDemoSection({ isAuthenticated }) {
             )}
           </div>
 
-          {/* Mini issue list */}
-          <ul className="mt-4 space-y-2.5">
-            {items.map((item) => (
-              <li
-                key={item.id}
-                className="rounded-xl border border-slate-200/90 bg-slate-50/70 p-3.5 dark:border-zinc-800 dark:bg-zinc-950/70"
-              >
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <div className="min-w-0">
-                    <p className="truncate text-sm font-medium text-slate-900 dark:text-zinc-100">
-                      {item.title}
-                    </p>
-                    <div className="mt-1 flex flex-wrap items-center gap-1.5">
-                      <span className="text-xs text-slate-500 dark:text-zinc-400">{item.type}</span>
-                      <span
-                        className={`rounded-full px-2 py-0.5 text-[11px] font-medium ${PRIORITY_BADGE[item.priority]}`}
-                      >
-                        {item.priority}
-                      </span>
-                      <span
-                        className={`rounded-full px-2 py-0.5 text-[11px] font-medium ${STATUS_BADGE[item.status]}`}
-                      >
-                        {item.status}
-                      </span>
-                      {item.note && (
-                        <span className="text-xs text-emerald-700 dark:text-emerald-400">
-                          · Note: {item.note}
+          {items.length === 0 ? (
+            <div className="mt-4 flex flex-col items-center justify-center rounded-xl border border-dashed border-slate-200 bg-slate-50/70 px-4 py-8 text-center dark:border-zinc-800 dark:bg-zinc-950/50">
+              <Inbox className="h-7 w-7 text-slate-400 dark:text-zinc-500" />
+              <p className="mt-2 text-sm font-medium text-slate-700 dark:text-zinc-300">
+                No sample issues yet
+              </p>
+              <p className="mt-0.5 text-xs text-slate-500 dark:text-zinc-400">
+                Type a title above and click Create issue to test the workflow.
+              </p>
+            </div>
+          ) : (
+            <ul className="mt-4 space-y-2.5">
+              {items.map((item) => (
+                <li
+                  key={item.id}
+                  className="rounded-xl border border-slate-200/90 bg-slate-50/70 p-3.5 dark:border-zinc-800 dark:bg-zinc-950/70"
+                >
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="min-w-0">
+                      <p className="truncate text-sm font-medium text-slate-900 dark:text-zinc-100">
+                        {item.title}
+                      </p>
+                      <div className="mt-1 flex flex-wrap items-center gap-1.5">
+                        <span className="text-xs text-slate-500 dark:text-zinc-400">{item.type}</span>
+                        <span
+                          className={`rounded-full px-2 py-0.5 text-[11px] font-medium ${PRIORITY_BADGE[item.priority]}`}
+                        >
+                          {item.priority}
                         </span>
+                        <span
+                          className={`rounded-full px-2 py-0.5 text-[11px] font-medium ${STATUS_BADGE[item.status]}`}
+                        >
+                          {item.status}
+                        </span>
+                        {item.note && (
+                          <span className="text-xs text-emerald-700 dark:text-emerald-400">
+                            · Note: {item.note}
+                          </span>
+                        )}
+                      </div>
+                    </div>
+
+                    <div className="flex flex-wrap items-center gap-2">
+                      {item.status !== 'Closed' && (
+                        <button
+                          type="button"
+                          onClick={() => handleMoveNext(item)}
+                          className="min-h-9 rounded-lg border border-indigo-200 bg-indigo-50 px-3 text-xs font-medium text-indigo-700 hover:bg-indigo-100 dark:border-indigo-900 dark:bg-indigo-950/60 dark:text-indigo-300"
+                        >
+                          Move to next status
+                        </button>
                       )}
+                      {item.status === 'Open' && (
+                        <button
+                          type="button"
+                          onClick={handleInvalidClose}
+                          className="min-h-9 rounded-lg border border-slate-200 bg-white px-3 text-xs font-medium text-slate-600 hover:bg-slate-100 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300"
+                        >
+                          Close
+                        </button>
+                      )}
+                      <button
+                        type="button"
+                        onClick={() => handleRemove(item.id)}
+                        aria-label={`Remove ${item.title}`}
+                        className="inline-flex h-9 w-9 items-center justify-center rounded-lg text-slate-400 hover:bg-slate-200/70 hover:text-slate-700 dark:text-zinc-500 dark:hover:bg-zinc-800 dark:hover:text-zinc-300"
+                      >
+                        <Trash2 className="h-3.5 w-3.5" />
+                      </button>
                     </div>
                   </div>
 
-                  <div className="flex flex-wrap items-center gap-2">
-                    {item.status !== 'Closed' && (
-                      <button
-                        type="button"
-                        onClick={() => handleMoveNext(item)}
-                        className="min-h-9 rounded-lg border border-indigo-200 bg-indigo-50 px-3 text-xs font-medium text-indigo-700 hover:bg-indigo-100 dark:border-indigo-900 dark:bg-indigo-950/60 dark:text-indigo-300"
-                      >
-                        Move to next status
-                      </button>
-                    )}
-                    {item.status === 'Open' && (
-                      <button
-                        type="button"
-                        onClick={() => handleInvalidClose(item)}
-                        className="min-h-9 rounded-lg border border-slate-200 bg-white px-3 text-xs font-medium text-slate-600 hover:bg-slate-100 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300"
-                      >
-                        Close
-                      </button>
-                    )}
-                  </div>
-                </div>
-
-                {resolvingId === item.id && (
-                  <div className="mt-3 flex flex-col gap-2 border-t border-slate-200 pt-3 sm:flex-row dark:border-zinc-800">
-                    <label htmlFor={`note-${item.id}`} className="sr-only">
-                      Resolution note
-                    </label>
-                    <input
-                      id={`note-${item.id}`}
-                      type="text"
-                      value={noteInput}
-                      onChange={(e) => setNoteInput(e.target.value)}
-                      placeholder="Write a resolution note (required)..."
-                      className="min-h-9 flex-1 rounded-lg border border-slate-200 bg-white px-3 text-xs text-slate-900 focus:border-indigo-500 focus:outline-none dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100"
-                    />
-                    <div className="flex gap-2">
-                      <Button
-                        type="button"
-                        size="sm"
-                        className="min-h-9"
-                        onClick={() => handleConfirmResolve(item.id)}
-                      >
-                        Save &amp; Resolve
-                      </Button>
-                      <Button
-                        type="button"
-                        variant="ghost"
-                        size="sm"
-                        className="min-h-9"
-                        onClick={() => setResolvingId(null)}
-                      >
-                        Cancel
-                      </Button>
+                  {resolvingId === item.id && (
+                    <div className="mt-3 flex flex-col gap-2 border-t border-slate-200 pt-3 sm:flex-row dark:border-zinc-800">
+                      <label htmlFor={`note-${item.id}`} className="sr-only">
+                        Resolution note
+                      </label>
+                      <input
+                        id={`note-${item.id}`}
+                        type="text"
+                        value={noteInput}
+                        onChange={(e) => setNoteInput(e.target.value)}
+                        placeholder="Write a resolution note (required)..."
+                        className="min-h-9 flex-1 rounded-lg border border-slate-200 bg-white px-3 text-xs text-slate-900 focus:border-indigo-500 focus:outline-none dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100"
+                      />
+                      <div className="flex gap-2">
+                        <Button
+                          type="button"
+                          size="sm"
+                          className="min-h-9"
+                          onClick={() => handleConfirmResolve(item.id)}
+                        >
+                          Save &amp; Resolve
+                        </Button>
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="sm"
+                          className="min-h-9"
+                          onClick={() => setResolvingId(null)}
+                        >
+                          Cancel
+                        </Button>
+                      </div>
                     </div>
-                  </div>
-                )}
-              </li>
-            ))}
-          </ul>
+                  )}
+                </li>
+              ))}
+            </ul>
+          )}
 
-          <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-4 dark:border-zinc-800">
+          <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-4 dark:border-zinc-800">
             <p className="text-sm font-medium text-slate-700 dark:text-zinc-300">
               Like it? Create your free account
             </p>

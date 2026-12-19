@@ -26,7 +26,7 @@ const FAQS = [
 ];
 
 /**
- * Accessible FAQ accordion covering common questions in plain English.
+ * Accessible FAQ accordion with smooth grid-row height animation.
  */
 export default function FaqSection() {
   const { ref, visible } = useScrollReveal();
@@ -76,12 +76,12 @@ export default function FaqSection() {
                     }`}
                   />
                 </button>
-                <div
-                  id={panelId}
-                  hidden={!isOpen}
-                  className="border-t border-slate-100 px-5 pt-3 pb-4 text-sm leading-relaxed text-slate-600 dark:border-zinc-800/80 dark:text-zinc-400"
-                >
-                  {item.a}
+                <div id={panelId} data-open={isOpen} className="faq-panel">
+                  <div className="faq-panel-inner">
+                    <p className="border-t border-slate-100 px-5 pt-3 pb-4 text-sm leading-relaxed text-slate-600 dark:border-zinc-800/80 dark:text-zinc-400">
+                      {item.a}
+                    </p>
+                  </div>
                 </div>
               </div>
             );

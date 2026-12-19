@@ -9,19 +9,8 @@ const TECH_GROUPS = [
   { group: 'Quality', items: ['Zod', 'Vitest', 'Supertest', 'ESLint'] },
 ];
 
-const MARQUEE_CHIPS = [
-  { name: 'MongoDB', dot: 'bg-emerald-500' },
-  { name: 'Express', dot: 'bg-slate-500' },
-  { name: 'React', dot: 'bg-sky-500' },
-  { name: 'Node.js', dot: 'bg-green-500' },
-  { name: 'Tailwind CSS', dot: 'bg-cyan-500' },
-  { name: 'JWT', dot: 'bg-violet-500' },
-  { name: 'Zod', dot: 'bg-indigo-500' },
-  { name: 'Vitest', dot: 'bg-amber-500' },
-];
-
 /**
- * Grouped technology stack, marquee chips, and engineering quality cards.
+ * Grouped technology stack and engineering quality cards (no duplicate marquee).
  */
 export default function TechStackSection() {
   const { ref, visible } = useScrollReveal();
@@ -32,7 +21,7 @@ export default function TechStackSection() {
       id="tech"
       ref={ref}
       aria-labelledby="tech-heading"
-      className={`reveal-section section-pad scroll-mt-24 bg-slate-100/60 dark:bg-zinc-900/25 ${
+      className={`reveal-section section-pad section-tinted scroll-mt-24 ${
         visible ? 'reveal-visible' : ''
       }`}
     >
@@ -76,25 +65,9 @@ export default function TechStackSection() {
           ))}
         </div>
 
-        {/* Subtle marquee strip (static wrapped grid under prefers-reduced-motion) */}
-        <div className="mt-6 overflow-hidden [mask-image:linear-gradient(90deg,transparent,#000_12%,#000_88%,transparent)]">
-          <div className="marquee-track gap-3 py-1">
-            {[...MARQUEE_CHIPS, ...MARQUEE_CHIPS].map((chip, idx) => (
-              <span
-                key={`${chip.name}-${idx}`}
-                aria-hidden={idx >= MARQUEE_CHIPS.length}
-                className="inline-flex shrink-0 items-center gap-2 rounded-full border border-slate-200 bg-white px-3.5 py-1.5 font-mono text-xs font-medium text-slate-700 shadow-xs dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300"
-              >
-                <span className={`h-2 w-2 rounded-full ${chip.dot}`} />
-                {chip.name}
-              </span>
-            ))}
-          </div>
-        </div>
-
-        {/* Engineering quality cards with mini visuals */}
+        {/* Engineering quality cards */}
         <div className="mt-8 grid gap-5 lg:grid-cols-3">
-          {/* 1. Layered architecture */}
+          {/* 1. Layered architecture (single non-wrapping row) */}
           <div
             onMouseMove={onMouseMove}
             className="spotlight-card flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-5 shadow-xs dark:border-zinc-800 dark:bg-zinc-900"
@@ -110,18 +83,22 @@ export default function TechStackSection() {
                 HTTP parsing stays in controllers; business rules live in services.
               </p>
             </div>
-            <div className="mt-4 flex flex-wrap items-center gap-1.5 rounded-xl border border-slate-200/90 bg-slate-50/80 p-3 font-mono text-[11px] text-slate-700 dark:border-zinc-800 dark:bg-zinc-950/70 dark:text-zinc-300">
-              <span className="rounded bg-white px-2 py-0.5 shadow-2xs dark:bg-zinc-900">routes</span>
-              <span className="text-slate-400">-&gt;</span>
-              <span className="rounded bg-white px-2 py-0.5 shadow-2xs dark:bg-zinc-900">
+            <div className="mt-4 flex flex-nowrap items-center gap-1 overflow-x-auto rounded-xl border border-slate-200/90 bg-slate-50/80 p-2.5 font-mono text-[11px] whitespace-nowrap text-slate-700 dark:border-zinc-800 dark:bg-zinc-950/70 dark:text-zinc-300">
+              <span className="shrink-0 rounded bg-white px-2 py-0.5 shadow-2xs dark:bg-zinc-900">
+                routes
+              </span>
+              <span className="shrink-0 text-slate-400">-&gt;</span>
+              <span className="shrink-0 rounded bg-white px-2 py-0.5 shadow-2xs dark:bg-zinc-900">
                 controllers
               </span>
-              <span className="text-slate-400">-&gt;</span>
-              <span className="rounded bg-indigo-50 px-2 py-0.5 text-indigo-700 dark:bg-indigo-950/70 dark:text-indigo-300">
+              <span className="shrink-0 text-slate-400">-&gt;</span>
+              <span className="shrink-0 rounded bg-indigo-50 px-2 py-0.5 text-indigo-700 dark:bg-indigo-950/70 dark:text-indigo-300">
                 services
               </span>
-              <span className="text-slate-400">-&gt;</span>
-              <span className="rounded bg-white px-2 py-0.5 shadow-2xs dark:bg-zinc-900">models</span>
+              <span className="shrink-0 text-slate-400">-&gt;</span>
+              <span className="shrink-0 rounded bg-white px-2 py-0.5 shadow-2xs dark:bg-zinc-900">
+                models
+              </span>
             </div>
           </div>
 
