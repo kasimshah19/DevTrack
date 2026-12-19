@@ -2,6 +2,12 @@
   "name": "devtrack-server",
   "version": "1.0.0",
   "description": "Backend API for DevTrack (Developer Issue & Bug Tracking System)",
+  "author": "FAKIR MOHAMMAD KASIM SALIM SHAH",
+  "license": "MIT",
+  "engines": {
+    "node": ">=20.0.0",
+    "npm": ">=10.0.0"
+  },
   "type": "module",
   "main": "src/server.js",
   "scripts": {
