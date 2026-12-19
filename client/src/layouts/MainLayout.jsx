@@ -1,6 +1,15 @@
-import { Link, Outlet } from 'react-router-dom';
+import { Link, Outlet, useNavigate } from 'react-router-dom';
+import { useAuth } from '../hooks/useAuth.js';
 
 export default function MainLayout() {
+  const { user, logout } = useAuth();
+  const navigate = useNavigate();
+
+  const handleLogout = () => {
+    logout();
+    navigate('/login');
+  };
+
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900">
       <header className="border-b border-slate-200 bg-white">
@@ -18,9 +27,14 @@ export default function MainLayout() {
             <Link to="/issues/new" className="hover:text-slate-900">
               New Issue
             </Link>
-            <Link to="/login" className="hover:text-slate-900">
-              Login
-            </Link>
+            {user && <span className="text-slate-500">{user.name}</span>}
+            <button
+              type="button"
+              onClick={handleLogout}
+              className="rounded-md border border-slate-300 px-3 py-1 text-slate-700 hover:bg-slate-100"
+            >
+              Logout
+            </button>
           </div>
         </nav>
       </header>
