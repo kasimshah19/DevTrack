@@ -6,10 +6,11 @@ import ThemeToggle from '../ui/ThemeToggle.jsx';
 import { ROUTES } from '../../utils/constants.js';
 
 const NAV_LINKS = [
-  { id: 'features', href: '#features', label: 'Features' },
-  { id: 'workflow', href: '#workflow', label: 'Workflow' },
+  { id: 'what-it-does', href: '#what-it-does', label: 'What it does' },
+  { id: 'who-is-it-for', href: '#who-is-it-for', label: 'Who it is for' },
   { id: 'how-it-works', href: '#how-it-works', label: 'How it works' },
-  { id: 'tech', href: '#tech', label: 'Tech' },
+  { id: 'try-it', href: '#try-it', label: 'Try it' },
+  { id: 'faq', href: '#faq', label: 'FAQ' },
 ];
 
 /**
@@ -34,7 +35,7 @@ export default function LandingNavbar({ isAuthenticated, scrolled, progress, act
         className={`mx-auto flex items-center justify-between rounded-full border transition-all duration-200 ${
           scrolled
             ? 'max-w-5xl border-slate-200/90 bg-white/85 px-4 py-2 shadow-lg shadow-slate-950/5 backdrop-blur-md dark:border-zinc-800/90 dark:bg-zinc-900/85 dark:shadow-black/30'
-            : 'max-w-6xl border-slate-200/60 bg-white/70 px-5 py-2.5 shadow-sm backdrop-blur-md dark:border-zinc-800/60 dark:bg-zinc-950/70'
+            : 'max-w-6xl border-slate-200/60 bg-white/75 px-5 py-2.5 shadow-sm backdrop-blur-md dark:border-zinc-800/60 dark:bg-zinc-950/75'
         }`}
       >
         <Link

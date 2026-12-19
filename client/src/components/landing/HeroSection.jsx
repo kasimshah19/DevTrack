@@ -1,6 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, CheckCircle2, ExternalLink, Search, ShieldCheck, Webhook } from 'lucide-react';
+import {
+  ArrowRight,
+  CheckCircle2,
+  ClipboardPlus,
+  Flag,
+  Search,
+} from 'lucide-react';
 import Button from '../ui/Button.jsx';
 import { useCountUp } from '../../hooks/useCountUp.js';
 import { ROUTES } from '../../utils/constants.js';
@@ -50,7 +56,7 @@ const STATIC_PREVIEW_ISSUES = [
 ];
 
 /**
- * Hero section with aurora background, shimmer headline, and interactive live-preview mockup.
+ * Hero section with plain-language product definition, 3-step summary, and glass mockup.
  * @param {{ isAuthenticated: boolean }} props
  */
 export default function HeroSection({ isAuthenticated }) {
@@ -106,9 +112,9 @@ export default function HeroSection({ isAuthenticated }) {
   const liveCycle = CYCLE_STATES[cycleIndex];
 
   return (
-    <section className="relative overflow-hidden pt-8 pb-14 sm:pt-12 sm:pb-16">
-      {/* Layered CSS aurora + masked grid + top beam */}
+    <section className="relative overflow-hidden pt-7 pb-12 sm:pt-10 sm:pb-14">
       <div aria-hidden="true" className="landing-grid-bg pointer-events-none absolute inset-0" />
+      <div aria-hidden="true" className="landing-noise pointer-events-none absolute inset-0 opacity-60" />
       <div
         aria-hidden="true"
         className="pointer-events-none absolute top-0 left-1/2 h-40 w-[44rem] -translate-x-1/2 bg-gradient-to-b from-indigo-500/15 via-violet-500/5 to-transparent blur-2xl"
@@ -124,27 +130,21 @@ export default function HeroSection({ isAuthenticated }) {
 
       <div className="relative mx-auto max-w-6xl px-4 sm:px-6">
         <div className="mx-auto max-w-3xl text-center">
-          <a
-            href="https://github.com/kasimshah19/DevTrack"
-            target="_blank"
-            rel="noreferrer"
-            className="inline-flex min-h-8 items-center gap-2 rounded-full border border-indigo-200/90 bg-indigo-50/90 px-3.5 py-1 text-xs font-medium text-indigo-700 shadow-xs transition-colors hover:border-indigo-300 hover:bg-indigo-100/80 dark:border-indigo-900/80 dark:bg-indigo-950/60 dark:text-indigo-300 dark:hover:border-indigo-700"
-          >
+          <span className="inline-flex min-h-7 items-center gap-2 rounded-full border border-indigo-200/90 bg-indigo-50/90 px-3.5 py-1 text-xs font-medium text-indigo-700 shadow-xs dark:border-indigo-900/80 dark:bg-indigo-950/60 dark:text-indigo-300">
             <span className="h-1.5 w-1.5 rounded-full bg-indigo-600 dark:bg-indigo-400" />
-            Open source MERN project
-            <ExternalLink className="h-3 w-3" />
-          </a>
+            What is DevTrack?
+          </span>
 
-          <h1 className="mt-4 text-[clamp(2.35rem,5.2vw,4rem)] leading-[1.08] font-bold tracking-[-0.03em] text-slate-900 dark:text-zinc-50">
+          <h1 className="mt-3.5 text-[clamp(2.35rem,5.2vw,4rem)] leading-[1.08] font-bold tracking-[-0.03em] text-slate-900 dark:text-zinc-50">
             Track bugs. Ship{' '}
-            <span className="gradient-shimmer bg-gradient-to-r from-indigo-600 via-violet-500 to-sky-500 bg-clip-text text-transparent dark:from-indigo-400 dark:via-violet-400 dark:to-sky-400">
+            <span className="gradient-shimmer bg-gradient-to-r from-indigo-600 via-violet-500 to-teal-500 bg-clip-text text-transparent dark:from-indigo-400 dark:via-violet-400 dark:to-teal-400">
               faster.
             </span>
           </h1>
 
-          <p className="mx-auto mt-4 max-w-2xl text-[clamp(0.98rem,1.6vw,1.125rem)] leading-relaxed text-slate-600 dark:text-zinc-400">
-            A lightweight issue and bug tracking system for software teams to report, prioritise,
-            track, and resolve bugs and tasks with enforced workflow rules.
+          <p className="mx-auto mt-3.5 max-w-2xl text-[clamp(0.98rem,1.55vw,1.1rem)] leading-relaxed text-slate-600 dark:text-zinc-300">
+            DevTrack is a bug and task tracker for software teams. Report problems, set priorities,
+            assign a status, and follow each issue until it is fixed, all in one place.
           </p>
 
           <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
@@ -182,19 +182,22 @@ export default function HeroSection({ isAuthenticated }) {
             )}
           </div>
 
-          {/* Real micro-facts */}
-          <div className="mt-5 flex flex-wrap items-center justify-center gap-2 text-xs text-slate-600 dark:text-zinc-400">
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-slate-200/90 bg-white/80 px-2.5 py-1 dark:border-zinc-800 dark:bg-zinc-900/80">
-              <ShieldCheck className="h-3.5 w-3.5 text-indigo-600 dark:text-indigo-400" />
-              JWT secured
+          {/* Plain-English 3-step summary */}
+          <div className="mt-5 flex flex-wrap items-center justify-center gap-x-2.5 gap-y-1.5 text-xs text-slate-600 dark:text-zinc-400">
+            <span className="font-semibold text-slate-800 dark:text-zinc-200">In 3 steps:</span>
+            <span className="inline-flex items-center gap-1 rounded-full border border-slate-200/90 bg-white/85 px-2.5 py-1 dark:border-zinc-800 dark:bg-zinc-900/85">
+              <ClipboardPlus className="h-3.5 w-3.5 text-indigo-600 dark:text-indigo-400" />
+              Report an issue
             </span>
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-slate-200/90 bg-white/80 px-2.5 py-1 dark:border-zinc-800 dark:bg-zinc-900/80">
-              <Webhook className="h-3.5 w-3.5 text-indigo-600 dark:text-indigo-400" />
-              11 REST endpoints
+            <ArrowRight aria-hidden="true" className="h-3 w-3 text-slate-400" />
+            <span className="inline-flex items-center gap-1 rounded-full border border-slate-200/90 bg-white/85 px-2.5 py-1 dark:border-zinc-800 dark:bg-zinc-900/85">
+              <Flag className="h-3.5 w-3.5 text-amber-600 dark:text-amber-400" />
+              Set priority and status
             </span>
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-slate-200/90 bg-white/80 px-2.5 py-1 dark:border-zinc-800 dark:bg-zinc-900/80">
+            <ArrowRight aria-hidden="true" className="h-3 w-3 text-slate-400" />
+            <span className="inline-flex items-center gap-1 rounded-full border border-slate-200/90 bg-white/85 px-2.5 py-1 dark:border-zinc-800 dark:bg-zinc-900/85">
               <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />
-              76 automated tests
+              Resolve and close
             </span>
           </div>
         </div>
@@ -204,7 +207,7 @@ export default function HeroSection({ isAuthenticated }) {
           ref={mockupRef}
           onMouseMove={handleMockupMove}
           onMouseLeave={resetTilt}
-          className="relative mx-auto mt-9 max-w-5xl [perspective:1200px]"
+          className="relative mx-auto mt-8 max-w-5xl [perspective:1200px]"
         >
           {/* Floating chips (desktop only) */}
           <div
@@ -233,9 +236,9 @@ export default function HeroSection({ isAuthenticated }) {
             style={{
               transform: `rotateX(${tilt.rx}deg) rotateY(${tilt.ry}deg)`,
             }}
-            className="relative rounded-2xl bg-gradient-to-b from-indigo-500/30 via-violet-500/20 to-slate-200/60 p-px shadow-2xl shadow-indigo-950/10 transition-transform duration-200 ease-out dark:to-zinc-800/70 dark:shadow-black/50"
+            className="relative rounded-2xl bg-gradient-to-b from-indigo-500/35 via-violet-500/20 to-slate-200/70 p-px shadow-2xl shadow-indigo-950/10 transition-transform duration-200 ease-out dark:to-zinc-800/70 dark:shadow-black/50"
           >
-            <div className="overflow-hidden rounded-[15px] bg-white dark:bg-zinc-900">
+            <div className="overflow-hidden rounded-[15px] bg-white/95 backdrop-blur-xs dark:bg-zinc-900/95">
               <div className="flex items-center justify-between border-b border-slate-200 bg-slate-50 px-4 py-2.5 dark:border-zinc-800 dark:bg-zinc-950">
                 <div className="flex items-center gap-1.5" aria-hidden="true">
                   <span className="h-2.5 w-2.5 rounded-full bg-red-400/80" />
@@ -285,7 +288,6 @@ export default function HeroSection({ isAuthenticated }) {
                 </div>
 
                 <div className="grid gap-4 md:grid-cols-3">
-                  {/* Accurate 4-segment SVG donut matching legend */}
                   <div className="flex flex-col justify-between rounded-xl border border-slate-200/90 bg-slate-50/80 p-4 dark:border-zinc-800 dark:bg-zinc-950/70">
                     <div className="flex items-center justify-between">
                       <p className="text-xs font-semibold text-slate-800 dark:text-zinc-200">
@@ -346,7 +348,6 @@ export default function HeroSection({ isAuthenticated }) {
                     </p>
                   </div>
 
-                  {/* Live cycling row + static rows */}
                   <div className="space-y-2.5 md:col-span-2">
                     <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-indigo-200/80 bg-white px-3.5 py-3 shadow-xs dark:border-indigo-900/60 dark:bg-zinc-950/80">
                       <div className="min-w-0">
@@ -408,7 +409,7 @@ export default function HeroSection({ isAuthenticated }) {
           </div>
 
           <p className="mt-3 text-center text-xs text-slate-500 dark:text-zinc-400">
-            Illustrative preview
+            Illustrative preview (sample data)
           </p>
         </div>
       </div>

@@ -3,20 +3,19 @@ import { useCountUp } from '../../hooks/useCountUp.js';
 import { useScrollReveal } from '../../hooks/useScrollReveal.js';
 
 /**
- * Slim strip highlighting 4 verified engineering facts about DevTrack.
+ * Slim strip highlighting 4 verified facts about DevTrack.
  */
 export default function TrustStrip() {
   const { ref, visible } = useScrollReveal();
   const endpoints = useCountUp(11, visible, 650);
   const tests = useCountUp(76, visible, 750);
   const stages = useCountUp(4, visible, 550);
-  const validation = useCountUp(100, visible, 700);
 
   const facts = [
     { icon: Webhook, value: `${endpoints}`, label: 'REST API endpoints' },
     { icon: TestTube2, value: `${tests}`, label: 'automated tests' },
     { icon: GitBranch, value: `${stages}-stage`, label: 'enforced workflow' },
-    { icon: ShieldCheck, value: `${validation}%`, label: 'server-side validation' },
+    { icon: ShieldCheck, value: 'JWT + bcrypt', label: 'account security' },
   ];
 
   return (
