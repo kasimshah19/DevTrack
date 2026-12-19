@@ -24,16 +24,30 @@ const HIGHLIGHTS = [
 export default function AuthLayout() {
   return (
     <div className="min-h-screen bg-slate-50 lg:grid lg:grid-cols-2 dark:bg-zinc-950">
-      {/* Desktop branded left panel */}
-      <div className="relative hidden flex-col justify-between overflow-hidden bg-gradient-to-br from-indigo-600 via-indigo-700 to-violet-800 p-12 text-white lg:flex">
-        <Link to={ROUTES.DASHBOARD} className="flex items-center gap-2.5">
+      {/* Desktop branded left panel with CSS-only mesh & grid pattern */}
+      <div className="relative hidden flex-col justify-between overflow-hidden bg-gradient-to-br from-indigo-600 via-indigo-700 to-violet-900 p-12 text-white lg:flex">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 opacity-20"
+          style={{
+            backgroundImage:
+              'linear-gradient(to right, rgba(255,255,255,0.18) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,0.18) 1px, transparent 1px)',
+            backgroundSize: '32px 32px',
+          }}
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -top-24 -right-24 h-80 w-80 rounded-full bg-violet-400/25 blur-3xl"
+        />
+
+        <Link to={ROUTES.DASHBOARD} className="relative z-10 flex items-center gap-2.5">
           <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-white/15 backdrop-blur-xs">
             <Bug className="h-5 w-5 text-white" />
           </div>
           <span className="text-xl font-semibold tracking-tight">DevTrack</span>
         </Link>
 
-        <div className="max-w-md space-y-8">
+        <div className="relative z-10 max-w-md space-y-8">
           <div>
             <h2 className="text-3xl font-semibold tracking-tight">Track bugs. Ship faster.</h2>
             <p className="mt-3 text-sm leading-relaxed text-indigo-100">
@@ -42,17 +56,20 @@ export default function AuthLayout() {
             </p>
           </div>
 
-          <ul className="space-y-5">
+          <ul className="space-y-3.5">
             {HIGHLIGHTS.map((item) => {
               const Icon = item.icon;
               return (
-                <li key={item.title} className="flex items-start gap-3.5">
-                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-white/10">
+                <li
+                  key={item.title}
+                  className="flex items-start gap-3.5 rounded-xl border border-white/15 bg-white/10 p-3.5 backdrop-blur-xs"
+                >
+                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-white/15">
                     <Icon className="h-4 w-4 text-indigo-100" />
                   </div>
                   <div>
                     <p className="text-sm font-medium">{item.title}</p>
-                    <p className="mt-0.5 text-xs text-indigo-100/80">{item.description}</p>
+                    <p className="mt-0.5 text-xs text-indigo-100/85">{item.description}</p>
                   </div>
                 </li>
               );
@@ -60,7 +77,9 @@ export default function AuthLayout() {
           </ul>
         </div>
 
-        <p className="font-mono text-xs text-indigo-200/80">DevTrack · Issue &amp; Bug Tracker</p>
+        <p className="relative z-10 font-mono text-xs text-indigo-200/80">
+          DevTrack · Issue &amp; Bug Tracker
+        </p>
       </div>
 
       {/* Form panel */}
