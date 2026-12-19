@@ -202,7 +202,7 @@ export default function BugJourneySection() {
                         className={
                           done
                             ? 'font-medium text-slate-900 dark:text-zinc-100'
-                            : 'text-slate-400 dark:text-zinc-500'
+                            : 'text-slate-500 dark:text-zinc-400'
                         }
                       >
                         {label}

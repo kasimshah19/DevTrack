@@ -112,7 +112,7 @@ export default function HeroSection({ isAuthenticated }) {
   const liveCycle = CYCLE_STATES[cycleIndex];
 
   return (
-    <section className="relative overflow-hidden pt-6 pb-12 sm:pt-9 sm:pb-14">
+    <section className="relative overflow-hidden pt-4 pb-10 sm:pt-9 sm:pb-14">
       <div aria-hidden="true" className="landing-grid-bg pointer-events-none absolute inset-0" />
       <div aria-hidden="true" className="landing-noise pointer-events-none absolute inset-0 opacity-60" />
       <div
@@ -206,7 +206,7 @@ export default function HeroSection({ isAuthenticated }) {
           ref={mockupRef}
           onMouseMove={handleMockupMove}
           onMouseLeave={resetTilt}
-          className="relative mx-auto mt-8 max-w-4xl [perspective:1200px]"
+          className="relative mx-auto mt-6 max-w-4xl sm:mt-8 [perspective:1200px]"
         >
           {/* Floating chips positioned OUTSIDE the mockup frame corners */}
           <div

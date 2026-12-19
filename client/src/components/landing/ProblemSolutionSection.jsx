@@ -65,7 +65,7 @@ export default function ProblemSolutionSection() {
                   <AlertCircle className="h-3.5 w-3.5" />
                   Before
                 </span>
-                <span className="text-xs text-slate-400 dark:text-zinc-500">Ad-hoc tracking</span>
+                <span className="text-xs text-slate-500 dark:text-zinc-400">Ad-hoc tracking</span>
               </div>
 
               {/* Messy scattered notes visual */}

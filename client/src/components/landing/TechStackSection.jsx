@@ -83,20 +83,20 @@ export default function TechStackSection() {
                 HTTP parsing stays in controllers; business rules live in services.
               </p>
             </div>
-            <div className="mt-4 flex flex-nowrap items-center gap-1 overflow-x-auto rounded-xl border border-slate-200/90 bg-slate-50/80 p-2.5 font-mono text-[11px] whitespace-nowrap text-slate-700 dark:border-zinc-800 dark:bg-zinc-950/70 dark:text-zinc-300">
-              <span className="shrink-0 rounded bg-white px-2 py-0.5 shadow-2xs dark:bg-zinc-900">
+            <div className="mt-4 flex flex-nowrap items-center justify-between gap-1 overflow-x-auto rounded-xl border border-slate-200/90 bg-slate-50/80 px-2.5 py-2 font-mono text-[10px] whitespace-nowrap text-slate-700 sm:text-[10.5px] dark:border-zinc-800 dark:bg-zinc-950/70 dark:text-zinc-300">
+              <span className="shrink-0 rounded bg-white px-1.5 py-0.5 shadow-2xs dark:bg-zinc-900">
                 routes
               </span>
               <span className="shrink-0 text-slate-400">-&gt;</span>
-              <span className="shrink-0 rounded bg-white px-2 py-0.5 shadow-2xs dark:bg-zinc-900">
+              <span className="shrink-0 rounded bg-white px-1.5 py-0.5 shadow-2xs dark:bg-zinc-900">
                 controllers
               </span>
               <span className="shrink-0 text-slate-400">-&gt;</span>
-              <span className="shrink-0 rounded bg-indigo-50 px-2 py-0.5 text-indigo-700 dark:bg-indigo-950/70 dark:text-indigo-300">
+              <span className="shrink-0 rounded bg-indigo-50 px-1.5 py-0.5 text-indigo-700 dark:bg-indigo-950/70 dark:text-indigo-300">
                 services
               </span>
               <span className="shrink-0 text-slate-400">-&gt;</span>
-              <span className="shrink-0 rounded bg-white px-2 py-0.5 shadow-2xs dark:bg-zinc-900">
+              <span className="shrink-0 rounded bg-white px-1.5 py-0.5 shadow-2xs dark:bg-zinc-900">
                 models
               </span>
             </div>

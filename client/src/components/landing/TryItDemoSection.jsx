@@ -257,7 +257,7 @@ export default function TryItDemoSection({ isAuthenticated }) {
 
           {items.length === 0 ? (
             <div className="mt-4 flex flex-col items-center justify-center rounded-xl border border-dashed border-slate-200 bg-slate-50/70 px-4 py-8 text-center dark:border-zinc-800 dark:bg-zinc-950/50">
-              <Inbox className="h-7 w-7 text-slate-400 dark:text-zinc-500" />
+              <Inbox className="h-7 w-7 text-slate-400 dark:text-zinc-400" />
               <p className="mt-2 text-sm font-medium text-slate-700 dark:text-zinc-300">
                 No sample issues yet
               </p>
@@ -320,7 +320,7 @@ export default function TryItDemoSection({ isAuthenticated }) {
                         type="button"
                         onClick={() => handleRemove(item.id)}
                         aria-label={`Remove ${item.title}`}
-                        className="inline-flex h-9 w-9 items-center justify-center rounded-lg text-slate-400 hover:bg-slate-200/70 hover:text-slate-700 dark:text-zinc-500 dark:hover:bg-zinc-800 dark:hover:text-zinc-300"
+                        className="inline-flex h-9 w-9 items-center justify-center rounded-lg text-slate-500 hover:bg-slate-200/70 hover:text-slate-700 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-200"
                       >
                         <Trash2 className="h-3.5 w-3.5" />
                       </button>
