@@ -1,34 +1,110 @@
-// Provides authentication state (user, token, login, logout) to the app. Implemented in Phase 2.
-import { createContext, useState } from 'react';
+import { createContext, useCallback, useEffect, useState } from 'react';
+import * as authService from '../services/auth.service.js';
 
 // eslint-disable-next-line react-refresh/only-export-components
 export const AuthContext = createContext(null);
 
-export function AuthProvider({ children }) {
-  const [user, setUser] = useState(null);
-  const [token, setToken] = useState(() => {
-    try {
-      return localStorage.getItem('token');
-    } catch {
-      return null;
-    }
-  });
+function readStoredToken() {
+  try {
+    return localStorage.getItem('token');
+  } catch {
+    return null;
+  }
+}
 
-  const login = () => {
-    // Implemented in Phase 2.
-  };
-
-  const logout = () => {
-    try {
+function writeStoredToken(token) {
+  try {
+    if (token) {
+      localStorage.setItem('token', token);
+    } else {
       localStorage.removeItem('token');
-    } catch {
-      // Ignore storage access errors.
     }
+  } catch {
+    // Ignore storage access failures in restricted environments.
+  }
+}
+
+export function AuthProvider({ children }) {
+  const [token, setToken] = useState(() => readStoredToken());
+  const [user, setUser] = useState(null);
+  const [isLoading, setIsLoading] = useState(() => Boolean(readStoredToken()));
+
+  useEffect(() => {
+    const initialToken = readStoredToken();
+    if (!initialToken) {
+      setIsLoading(false);
+      return;
+    }
+
+    let active = true;
+    authService
+      .getCurrentUser()
+      .then((res) => {
+        if (active) {
+          setUser(res.data.user);
+        }
+      })
+      .catch(() => {
+        if (active) {
+          writeStoredToken(null);
+          setToken(null);
+          setUser(null);
+        }
+      })
+      .finally(() => {
+        if (active) {
+          setIsLoading(false);
+        }
+      });
+
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const persistSession = useCallback((authToken, userData) => {
+    writeStoredToken(authToken);
+    setToken(authToken);
+    setUser(userData);
+  }, []);
+
+  const login = useCallback(
+    async (credentials) => {
+      const res = await authService.login(credentials);
+      persistSession(res.data.token, res.data.user);
+      return res.data.user;
+    },
+    [persistSession]
+  );
+
+  const register = useCallback(
+    async (payload) => {
+      const res = await authService.register(payload);
+      persistSession(res.data.token, res.data.user);
+      return res.data.user;
+    },
+    [persistSession]
+  );
+
+  const logout = useCallback(() => {
+    writeStoredToken(null);
     setToken(null);
     setUser(null);
-  };
+  }, []);
 
   return (
-    <AuthContext.Provider value={{ user, token, login, logout }}>{children}</AuthContext.Provider>
+    <AuthContext.Provider
+      value={{
+        user,
+        token,
+        isAuthenticated: Boolean(user && token),
+        isLoading,
+        login,
+        register,
+        logout,
+      }}
+    >
+      {children}
+    </AuthContext.Provider>
   );
 }

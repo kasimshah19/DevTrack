@@ -49,6 +49,17 @@ api.interceptors.response.use(
       } catch {
         // Ignore storage access failures.
       }
+
+      const requestUrl = error.config?.url || '';
+      const onAuthPage =
+        typeof window !== 'undefined' &&
+        (window.location.pathname === '/login' || window.location.pathname === '/register');
+      const isAuthEndpoint =
+        requestUrl.includes('/auth/login') || requestUrl.includes('/auth/register');
+
+      if (typeof window !== 'undefined' && !onAuthPage && !isAuthEndpoint) {
+        window.location.assign('/login');
+      }
     }
 
     return Promise.reject({
