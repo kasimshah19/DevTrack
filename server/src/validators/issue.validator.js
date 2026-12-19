@@ -58,19 +58,21 @@ export const updateStatusSchema = z
     }
   );
 
-export const listIssuesQuerySchema = z.object({
-  search: z.string().trim().max(100, 'Search query cannot exceed 100 characters').optional(),
-  status: z.enum(ISSUE_STATUSES).optional(),
-  priority: z.enum(ISSUE_PRIORITIES).optional(),
-  type: z.enum(ISSUE_TYPES).optional(),
-  mine: z
-    .enum(['true', 'false'])
-    .transform((val) => val === 'true')
-    .optional(),
-  sort: z.enum(['newest', 'oldest', 'priority']).default('newest'),
-  page: z.coerce.number().int().min(1).default(1),
-  limit: z.coerce.number().int().min(1).max(50).default(10),
-});
+export const listIssuesQuerySchema = z
+  .object({
+    search: z.string().trim().max(100, 'Search query cannot exceed 100 characters').optional(),
+    status: z.enum(ISSUE_STATUSES).optional(),
+    priority: z.enum(ISSUE_PRIORITIES).optional(),
+    type: z.enum(ISSUE_TYPES).optional(),
+    mine: z
+      .enum(['true', 'false'])
+      .transform((val) => val === 'true')
+      .optional(),
+    sort: z.enum(['newest', 'oldest', 'priority']).default('newest'),
+    page: z.coerce.number().int().min(1).default(1),
+    limit: z.coerce.number().int().min(1).max(50).default(10),
+  })
+  .strict();
 
 export const idParamSchema = z.object({
   id: z.string().regex(/^[0-9a-fA-F]{24}$/, 'Invalid issue id'),
