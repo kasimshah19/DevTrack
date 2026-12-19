@@ -54,6 +54,52 @@ sequenceDiagram
 4. Async controller functions are wrapped with `asyncHandler` so any thrown error or rejected promise is forwarded to `next(err)`.
 5. Unmatched routes hit `notFound`, which forwards a `404` `AppError` to the central error handler.
 
+## Authentication Flow (Phase 2)
+
+### Login Flow (`POST /api/auth/login`)
+
+```mermaid
+sequenceDiagram
+  autonumber
+  participant Client as React Client (LoginPage)
+  participant AuthCtx as AuthContext + Axios
+  participant Limiter as authLimiter + validate(loginSchema)
+  participant Ctrl as auth.controller.js
+  participant Svc as auth.service.js
+  participant DB as User Model (MongoDB)
+
+  Client->>AuthCtx: login({ email, password })
+  AuthCtx->>Limiter: POST /api/auth/login
+  Limiter->>Ctrl: Validated body
+  Ctrl->>Svc: loginUser(req.body)
+  Svc->>DB: User.findOne({ email }).select("+password")
+  DB-->>Svc: User doc (or null)
+  Svc->>Svc: comparePassword() & generateToken({ sub })
+  Svc-->>Ctrl: { user, token } (or AppError 401)
+  Ctrl-->>AuthCtx: 200 { success: true, data: { user, token } }
+  AuthCtx->>AuthCtx: Save token to localStorage & set user state
+```
+
+### Authenticated Request (`GET /api/auth/me`)
+
+```mermaid
+sequenceDiagram
+  autonumber
+  participant Client as React Client
+  participant Axios as Axios Request Interceptor
+  participant Protect as protect Middleware (auth.js)
+  participant Ctrl as auth.controller.js (me)
+  participant DB as User Model (MongoDB)
+
+  Client->>Axios: getCurrentUser()
+  Axios->>Protect: GET /api/auth/me (Authorization: Bearer <token>)
+  Protect->>Protect: jwt.verify(token, JWT_SECRET)
+  Protect->>DB: User.findById(decoded.sub)
+  DB-->>Protect: User doc (or null -> 401)
+  Protect->>Ctrl: Attach req.user
+  Ctrl-->>Client: 200 { success: true, data: { user } }
+```
+
 ## Error Handling Approach
 
 All errors flow to `src/middleware/errorHandler.js`, which normalizes:

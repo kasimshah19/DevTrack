@@ -2,41 +2,47 @@
 
 ## Test Strategy
 
-- **Backend Integration & API Tests**: Run with **Vitest**, **Supertest**, and **mongodb-memory-server** so tests execute against an isolated in-memory MongoDB instance without affecting local or production data.
+- **Backend Integration & API Tests**: Run with **Vitest**, **Supertest**, and **mongodb-memory-server** (`8.2.6`) so tests execute against an isolated in-memory MongoDB instance without affecting Atlas or local data.
 - **Static Analysis**: Run **ESLint** across both `server/` and `client/` to catch syntax issues, unused variables, and React hook violations.
 - **Build Verification**: Run `vite build` on `client/` to confirm React and Tailwind CSS bundle cleanly.
-- **Manual End-to-End Verification**: Verify UI flows in the browser against a running API and MongoDB instance.
+- **Manual End-to-End Verification**: Verify UI flows in the browser against the running Express API and MongoDB Atlas.
 
-## Test Cases (Target: 15+)
+## Test Cases
 
 | ID | Category | Test Case | Expected Result | Status |
 | --- | --- | --- | --- | --- |
-| TC-01 | Health | `GET /api/health` returns API status | `200 OK` with `success: true` | Implemented |
-| TC-02 | Routing | Unknown route returns standard 404 JSON | `404 Not Found` with `success: false` | Implemented |
-| TC-03 | Auth | Register with valid payload | `201 Created` with user & token | TODO |
-| TC-04 | Auth | Register with duplicate email | `409 Conflict` | TODO |
-| TC-05 | Auth | Register with invalid email/short password | `400 Bad Request` with field errors | TODO |
-| TC-06 | Auth | Login with valid credentials | `200 OK` with JWT | TODO |
-| TC-07 | Auth | Login with wrong password | `401 Unauthorized` | TODO |
-| TC-08 | Auth | `GET /api/auth/me` without token | `401 Unauthorized` | TODO |
-| TC-09 | Auth | `GET /api/auth/me` with valid token | `200 OK` with user profile | TODO |
-| TC-10 | Issues | Create issue when authenticated | `201 Created` with issue data | TODO |
-| TC-11 | Issues | Create issue without required fields | `400 Bad Request` with field errors | TODO |
-| TC-12 | Issues | List issues with status/priority filters | `200 OK` with matching issues | TODO |
-| TC-13 | Issues | Get issue by invalid ObjectId | `400 Bad Request` (`CastError`) | TODO |
-| TC-14 | Issues | Update issue details | `200 OK` with updated issue | TODO |
-| TC-15 | Issues | Update issue status (`PATCH /api/issues/:id/status`) | `200 OK` with new status | TODO |
-| TC-16 | Issues | Delete issue | `200 OK` / `204` and removed from DB | TODO |
-| TC-17 | Dashboard | `GET /api/dashboard/stats` returns aggregated counts | `200 OK` with status/priority counts | TODO |
+| TC-01 | Health | `GET /api/health` returns API status & connected DB | `200 OK` with `data.status: "ok"` | Passed |
+| TC-02 | Routing | Unknown route returns standard 404 JSON | `404 Not Found` with `success: false` | Passed |
+| TC-03 | Security | CORS header allows `CLIENT_URL` origin | `Access-Control-Allow-Origin` matches | Passed |
+| TC-04 | Security | Helmet security headers present | `x-content-type-options: nosniff` | Passed |
+| TC-05 | Errors | Malformed JSON body returns 400 | `400 Bad Request` (`Invalid JSON payload`) | Passed |
+| TC-06 | Errors | Oversized body (>10 KB) returns 413 | `413 Payload Too Large` | Passed |
+| TC-07 | Errors | Zod, AppError, CastError, duplicate key (409), 500 | Normalized `{ success: false, message, errors? }` | Passed |
+| TC-08 | Auth | Register new user (`POST /api/auth/register`) | `201 Created`, JWT returned, password omitted | Passed |
+| TC-09 | Auth | Password stored as bcrypt hash in DB | Stored hash != plaintext (`$2...`) | Passed |
+| TC-10 | Auth | Register with duplicate email | `409 Conflict` | Passed |
+| TC-11 | Auth | Register with invalid email, short password, missing name | `400 Bad Request` with field `errors` | Passed |
+| TC-12 | Auth | Login with valid credentials | `200 OK` with JWT & user | Passed |
+| TC-13 | Auth | Login with wrong password | `401 Unauthorized` | Passed |
+| TC-14 | Auth | Login with unknown email matches wrong-password message | `401 Unauthorized` (`Invalid email or password`) | Passed |
+| TC-15 | Auth | Case-insensitive email login | `200 OK` | Passed |
+| TC-16 | Auth | `GET /api/auth/me` with valid token | `200 OK` with current user | Passed |
+| TC-17 | Auth | `GET /api/auth/me` without token | `401 Unauthorized` | Passed |
+| TC-18 | Auth | `GET /api/auth/me` with invalid/tampered token | `401 Unauthorized` (`Invalid token`) | Passed |
+| TC-19 | Auth | `GET /api/auth/me` with expired token | `401 Unauthorized` (`Session expired, please log in again`) | Passed |
+| TC-20 | Issues | Issue CRUD & Dashboard stats | Implemented in Phases 3–4 | TODO |
 
 ## Manual Test Checklist
 
-- [ ] Backend starts and connects to MongoDB without errors
-- [ ] Frontend loads at `http://localhost:5173` without console errors
-- [ ] TODO: User can register, log in, and persist session across refresh
-- [ ] TODO: User can create, filter, update, and delete issues from the UI
-- [ ] TODO: Dashboard reflects live issue counts
+- [x] Backend starts and connects to MongoDB Atlas without errors
+- [x] Frontend loads at `http://localhost:5173` without console errors
+- [x] User can register, auto-login, see dashboard greeting, and persist session across refresh
+- [x] User can log out, get redirected to `/login` when visiting `/`, and log back in
+- [ ] TODO (Phase 3): User can create, filter, update, and delete issues from the UI
+- [ ] TODO (Phase 4): Dashboard reflects live issue counts
 
 ## Results
 
-*TODO: Record final test run outputs and coverage summary after feature implementation.*
+- **Backend Vitest Suite (`npm test --prefix server`):** `3` test files (`health.test.js`, `errorHandler.test.js`, `auth.test.js`), **`20 passed` (0 skipped)**.
+- **ESLint (`npm run lint`):** `0` errors on both `server/` and `client/`.
+- **Frontend Build (`npm run build --prefix client`):** `vite build` succeeded cleanly.

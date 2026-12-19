@@ -7,7 +7,7 @@ DevTrack is a full-stack MERN (MongoDB, Express.js, React.js, Node.js) applicati
 ## Development Progress
 
 - [x] **Phase 1:** Backend & Frontend Foundation (Express API, MongoDB health check, global error handler, Vitest suite, React + Tailwind design system, dark/light theme, System Status dashboard)
-- [ ] **Phase 2:** Authentication (JWT register/login/me, protected routes)
+- [x] **Phase 2:** Authentication (JWT register/login/me, bcrypt hashing, rate-limited auth endpoints, protected routes, split-screen auth UI)
 - [ ] **Phase 3:** Issue CRUD (create, list, filter, update status, delete)
 - [ ] **Phase 4:** Dashboard Statistics & Polish
 
@@ -142,9 +142,9 @@ DevTrack/
 | Method | Endpoint | Description | Status |
 | --- | --- | --- | --- |
 | `GET` | `/api/health` | Health check endpoint | Implemented |
-| `POST` | `/api/auth/register` | Register a new user | Planned |
-| `POST` | `/api/auth/login` | Authenticate user and return JWT | Planned |
-| `GET` | `/api/auth/me` | Get current authenticated user | Planned |
+| `POST` | `/api/auth/register` | Register a new user | Implemented |
+| `POST` | `/api/auth/login` | Authenticate user and return JWT | Implemented |
+| `GET` | `/api/auth/me` | Get current authenticated user | Implemented |
 | `GET` | `/api/issues` | List issues with filtering/pagination | Planned |
 | `POST` | `/api/issues` | Create a new issue | Planned |
 | `GET` | `/api/issues/:id` | Get a single issue by ID | Planned |
@@ -152,6 +152,29 @@ DevTrack/
 | `DELETE` | `/api/issues/:id` | Delete an issue | Planned |
 | `PATCH` | `/api/issues/:id/status` | Update issue workflow status | Planned |
 | `GET` | `/api/dashboard/stats` | Get aggregated issue metrics | Planned |
+
+### Authentication Flow
+
+1. **Register (`POST /api/auth/register`):** Validates `name`, `email`, and `password` with Zod, hashes the password via `bcryptjs` (cost factor 10) in `User` pre-save hook, stores the user, and returns `{ user, token }` (`201 Created`).
+2. **Login (`POST /api/auth/login`):** Validates credentials, verifies the bcrypt hash, signs a JWT (`{ sub: userId }`) with `JWT_SECRET` and `JWT_EXPIRES_IN`, and returns `{ user, token }` (`200 OK`) or a generic `401 Invalid email or password`.
+3. **Protected Requests (`GET /api/auth/me`):** Client attaches `Authorization: Bearer <token>` via Axios interceptor; `protect` middleware verifies the JWT, loads the user, and attaches `req.user`.
+
+Example `POST /api/auth/login` request & response:
+
+```json
+// Request
+{ "email": "kasim@example.com", "password": "Password1" }
+
+// Response (200 OK)
+{
+  "success": true,
+  "message": "Logged in successfully",
+  "data": {
+    "user": { "id": "...", "name": "Kasim Shah", "email": "kasim@example.com" },
+    "token": "<jwt>"
+  }
+}
+```
 
 ## Screenshots
 
@@ -169,7 +192,7 @@ See [docs/code0-usage.md](docs/code0-usage.md) for structured logs of AI-assiste
 ## Known Limitations
 
 <!-- TODO: Document known limitations as features are built -->
-- Authentication, issue CRUD, and dashboard endpoints are currently scaffold placeholders.
+- Issue CRUD and dashboard statistics endpoints are currently Phase 3–4 placeholders.
 
 ## Future Improvements
 
