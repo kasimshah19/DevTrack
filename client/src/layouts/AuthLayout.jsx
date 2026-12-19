@@ -1,5 +1,5 @@
 import { Link, Outlet } from 'react-router-dom';
-import { Bug, GitBranch, ShieldCheck, Zap } from 'lucide-react';
+import { ArrowLeft, Bug, GitBranch, ShieldCheck, Zap } from 'lucide-react';
 import ThemeToggle from '../components/ui/ThemeToggle.jsx';
 import { ROUTES } from '../utils/constants.js';
 
@@ -40,7 +40,11 @@ export default function AuthLayout() {
           className="pointer-events-none absolute -top-24 -right-24 h-80 w-80 rounded-full bg-violet-400/25 blur-3xl"
         />
 
-        <Link to={ROUTES.HOME} className="relative z-10 flex items-center gap-2.5">
+        <Link
+          to={ROUTES.HOME}
+          aria-label="DevTrack home"
+          className="relative z-10 -ml-1 inline-flex w-fit cursor-pointer items-center gap-2.5 rounded-xl p-1 transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+        >
           <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-white/15 backdrop-blur-xs">
             <Bug className="h-5 w-5 text-white" />
           </div>
@@ -83,12 +87,23 @@ export default function AuthLayout() {
       </div>
 
       {/* Form panel */}
-      <div className="relative flex flex-col items-center justify-center bg-gradient-to-br from-slate-50 via-indigo-50/30 to-slate-100 px-4 py-12 dark:from-zinc-950 dark:via-indigo-950/15 dark:to-zinc-950">
-        <div className="absolute top-4 right-4">
+      <div className="relative flex flex-col items-center justify-center bg-gradient-to-br from-slate-50 via-indigo-50/30 to-slate-100 px-4 pt-20 pb-12 dark:from-zinc-950 dark:via-indigo-950/15 dark:to-zinc-950">
+        <div className="absolute top-4 right-4 left-4 flex items-center justify-between sm:top-5 sm:right-6 sm:left-6">
+          <Link
+            to={ROUTES.HOME}
+            className="inline-flex min-h-10 cursor-pointer items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-medium text-slate-600 transition-colors hover:bg-slate-200/70 hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-500 dark:text-zinc-300 dark:hover:bg-zinc-800/80 dark:hover:text-zinc-100"
+          >
+            <ArrowLeft className="h-4 w-4" />
+            Back to home
+          </Link>
           <ThemeToggle />
         </div>
 
-        <Link to={ROUTES.HOME} className="mb-6 flex items-center gap-2.5 lg:hidden">
+        <Link
+          to={ROUTES.HOME}
+          aria-label="DevTrack home"
+          className="mb-6 flex cursor-pointer items-center gap-2.5 rounded-xl p-1 transition-opacity hover:opacity-85 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-500 lg:hidden"
+        >
           <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-600 to-violet-600 text-white shadow-sm">
             <Bug className="h-5 w-5" />
           </div>
@@ -100,6 +115,16 @@ export default function AuthLayout() {
         <div className="animate-fade-in-up w-full max-w-md rounded-xl border border-slate-200 bg-white p-7 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
           <Outlet />
         </div>
+
+        <p className="mt-5 text-center text-xs text-slate-500 dark:text-zinc-400">
+          Just exploring?{' '}
+          <Link
+            to={ROUTES.HOME}
+            className="font-medium text-indigo-600 hover:underline focus-visible:rounded focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-500 dark:text-indigo-400"
+          >
+            See what DevTrack does
+          </Link>
+        </p>
       </div>
     </div>
   );
