@@ -1,11 +1,26 @@
-// Form page for creating or editing an issue. Implemented in Phase 3.
+import { Link } from 'react-router-dom';
+import { ArrowLeft, FilePlus2 } from 'lucide-react';
+import Button from '../components/ui/Button.jsx';
+import Card from '../components/ui/Card.jsx';
+import EmptyState from '../components/ui/EmptyState.jsx';
+import { ROUTES } from '../utils/constants.js';
+
 export default function IssueFormPage() {
   return (
-    <div>
-      <h1 className="text-2xl font-semibold">Issue Form</h1>
-      <p className="mt-2 text-sm text-slate-600">
-        Create and edit issue form will be implemented in Phase 3.
-      </p>
-    </div>
+    <Card>
+      <EmptyState
+        icon={FilePlus2}
+        title="Create & Edit Issue form arrives in Phase 3"
+        description="Developers will be able to log bugs, assign priorities, and track resolution progress from this view."
+        action={
+          <Link to={ROUTES.ISSUES}>
+            <Button variant="secondary">
+              <ArrowLeft className="h-4 w-4" />
+              Back to Issues
+            </Button>
+          </Link>
+        }
+      />
+    </Card>
   );
 }

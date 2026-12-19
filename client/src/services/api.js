@@ -2,6 +2,7 @@ import axios from 'axios';
 
 const api = axios.create({
   baseURL: import.meta.env.VITE_API_URL || 'http://localhost:5000/api',
+  timeout: 10000,
   headers: {
     'Content-Type': 'application/json',
   },
@@ -9,9 +10,13 @@ const api = axios.create({
 
 api.interceptors.request.use(
   (config) => {
-    const token = localStorage.getItem('token');
-    if (token) {
-      config.headers.Authorization = `Bearer ${token}`;
+    try {
+      const token = localStorage.getItem('token');
+      if (token) {
+        config.headers.Authorization = `Bearer ${token}`;
+      }
+    } catch {
+      // Ignore storage access failures in restricted environments.
     }
     return config;
   },
@@ -21,12 +26,36 @@ api.interceptors.request.use(
 api.interceptors.response.use(
   (response) => response,
   (error) => {
-    if (error.response?.status === 401) {
-      localStorage.removeItem('token');
+    if (error.code === 'ECONNABORTED') {
+      return Promise.reject({
+        message: 'Request timed out. Please try again.',
+        status: 408,
+        errors: [],
+      });
     }
 
-    const message = error.response?.data?.message || error.message || 'An unexpected error occurred';
-    return Promise.reject(new Error(message));
+    if (!error.response) {
+      return Promise.reject({
+        message: 'Cannot reach the server. Is the backend running?',
+        status: 0,
+        errors: [],
+      });
+    }
+
+    const { status, data } = error.response;
+    if (status === 401) {
+      try {
+        localStorage.removeItem('token');
+      } catch {
+        // Ignore storage access failures.
+      }
+    }
+
+    return Promise.reject({
+      message: data?.message || 'An unexpected error occurred',
+      status,
+      errors: Array.isArray(data?.errors) ? data.errors : [],
+    });
   }
 );
 

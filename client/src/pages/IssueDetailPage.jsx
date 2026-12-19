@@ -1,9 +1,28 @@
-// Detailed view of a single issue and its status controls. Implemented in Phase 3.
+import { Link, useParams } from 'react-router-dom';
+import { ArrowLeft, FileText } from 'lucide-react';
+import Button from '../components/ui/Button.jsx';
+import Card from '../components/ui/Card.jsx';
+import EmptyState from '../components/ui/EmptyState.jsx';
+import { ROUTES } from '../utils/constants.js';
+
 export default function IssueDetailPage() {
+  const { id } = useParams();
+
   return (
-    <div>
-      <h1 className="text-2xl font-semibold">Issue Details</h1>
-      <p className="mt-2 text-sm text-slate-600">Issue details will be implemented in Phase 3.</p>
-    </div>
+    <Card>
+      <EmptyState
+        icon={FileText}
+        title={`Issue #${id} details arrive in Phase 3`}
+        description="Full issue descriptions, status transitions, and metadata will appear on this page."
+        action={
+          <Link to={ROUTES.ISSUES}>
+            <Button variant="secondary">
+              <ArrowLeft className="h-4 w-4" />
+              Back to Issues
+            </Button>
+          </Link>
+        }
+      />
+    </Card>
   );
 }
