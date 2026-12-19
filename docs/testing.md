@@ -55,6 +55,20 @@
 - [x] Non-owner user sees Edit/Delete hidden and read-only notice on another user's issue
 - [x] Dashboard displays live stat cards, SVG DonutChart, Priority/Type BarList, ProgressRing, RecentIssues, ScopeToggle, and collapsible System Status
 
+## Manual Testing (Audit Checklist)
+
+| Check | Scenario | Result |
+| --- | --- | --- |
+| MT-01 | `npm run dev` starts both server (`5000`) and client (`5173`) | PASS |
+| MT-02 | Expired or tampered `token` in `localStorage` clears token & redirects to `/login` | PASS |
+| MT-03 | Removing `token` in another tab syncs via `storage` event without crashing | PASS |
+| MT-04 | Double-click on Login/Register/Issue submit prevented (`submitting` guard) | PASS |
+| MT-05 | Refreshing on `/issues/:id` and `/issues/:id/edit` preserves session | PASS |
+| MT-06 | Hard refresh in dark mode shows zero flash of light theme | PASS |
+| MT-07 | 404 page renders on unknown route with "Back to Dashboard" | PASS |
+| MT-08 | Mobile responsive check at `360px`, `390px`, `768px` (no horizontal overflow, drawer works) | PASS |
+| MT-09 | Keyboard accessibility (`Skip to content`, `Escape` + `Tab` focus trap in modals) | PASS |
+
 ## Results
 
 - **Backend Vitest Suite (`npm test --prefix server`):** `5` test files (`health.test.js`, `errorHandler.test.js`, `auth.test.js`, `issues.test.js`, `dashboard.test.js`), **`63 passed` (0 skipped)**.

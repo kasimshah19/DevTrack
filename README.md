@@ -6,10 +6,12 @@ DevTrack is a full-stack MERN (MongoDB, Express.js, React.js, Node.js) applicati
 
 ## Development Progress
 
-- [x] **Phase 1:** Backend & Frontend Foundation (Express API, MongoDB health check, global error handler, Vitest suite, React + Tailwind design system, dark/light theme, System Status dashboard)
+- [x] **Phase 0:** Project Scaffold (Monorepo layout, Vite + React + Tailwind, Express + Mongoose, Vitest + Supertest, ESLint + Prettier)
+- [x] **Phase 1:** Backend & Frontend Foundation (Express API, MongoDB health check, global error handler, reusable UI components, dark/light theme)
 - [x] **Phase 2:** Authentication (JWT register/login/me, bcrypt hashing, rate-limited auth endpoints, protected routes, split-screen auth UI)
 - [x] **Phase 3:** Issue Management (Issue CRUD, regex-safe search, multi-filter & priority sort, pagination, ownership checks, status workflow)
-- [x] **Phase 4:** Dashboard Statistics & Polish (MongoDB `$facet` aggregation, SVG charts, scope toggle, auto-refresh, backend complete)
+- [x] **Phase 4:** Dashboard Statistics (MongoDB `$facet` aggregation, SVG charts, scope toggle, auto-refresh, backend complete)
+- [x] **Phase 5 & 6:** Frontend Audit, Accessibility & Polish (lazy-loaded routes, focus-trapped modals, cross-tab token sync, responsive & theme polish)
 
 ## Features
 
