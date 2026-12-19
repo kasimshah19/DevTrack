@@ -89,5 +89,7 @@ issueSchema.index({ createdAt: -1 });
 issueSchema.index({ priorityRank: -1, createdAt: -1 });
 // Supports "My issues" filtered by status.
 issueSchema.index({ createdBy: 1, status: 1 });
+// Supports dashboard "resolved this week" range queries.
+issueSchema.index({ resolvedAt: -1 });
 
 export const Issue = mongoose.model('Issue', issueSchema);
