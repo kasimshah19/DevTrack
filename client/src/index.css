@@ -66,6 +66,16 @@ body {
     color 150ms ease;
 }
 
+h1,
+h2,
+h3 {
+  text-wrap: balance;
+}
+
+p {
+  text-wrap: pretty;
+}
+
 @keyframes fadeInUp {
   from {
     opacity: 0;
@@ -135,7 +145,81 @@ body {
 }
 
 .section-pad {
-  padding-block: clamp(3.25rem, 6vw, 5.25rem);
+  padding-block: clamp(3rem, 5.5vw, 4.75rem);
+}
+
+.section-tinted {
+  background-color: rgba(99, 102, 241, 0.045);
+}
+
+.dark .section-tinted {
+  background-color: rgba(99, 102, 241, 0.06);
+}
+
+.section-mesh {
+  background-image:
+    radial-gradient(ellipse 60% 50% at 15% 20%, rgba(99, 102, 241, 0.08), transparent 70%),
+    radial-gradient(ellipse 55% 45% at 85% 80%, rgba(139, 92, 246, 0.07), transparent 70%);
+}
+
+.bento-grid {
+  display: grid;
+  gap: 1.25rem;
+  grid-template-columns: 1fr;
+}
+
+@media (min-width: 768px) {
+  .bento-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1024px) {
+  .bento-grid {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    grid-template-areas:
+      'issues issues issues issues priority priority'
+      'workflow workflow search search dashboard dashboard'
+      'security security security security security security';
+  }
+
+  .bento-issues {
+    grid-area: issues;
+  }
+
+  .bento-priority {
+    grid-area: priority;
+  }
+
+  .bento-workflow {
+    grid-area: workflow;
+  }
+
+  .bento-search {
+    grid-area: search;
+  }
+
+  .bento-dashboard {
+    grid-area: dashboard;
+  }
+
+  .bento-security {
+    grid-area: security;
+  }
+}
+
+.faq-panel {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 240ms ease;
+}
+
+.faq-panel[data-open='true'] {
+  grid-template-rows: 1fr;
+}
+
+.faq-panel-inner {
+  overflow: hidden;
 }
 
 .section-divider {
@@ -207,16 +291,6 @@ body {
   opacity: 1;
 }
 
-.marquee-track {
-  display: flex;
-  width: max-content;
-  animation: marqueeScroll 28s linear infinite;
-}
-
-.marquee-track:hover {
-  animation-play-state: paused;
-}
-
 .reveal-section {
   opacity: 0;
   transform: translateY(14px);
@@ -234,13 +308,6 @@ body {
   .reveal-section {
     opacity: 1;
     transform: none;
-  }
-
-  .marquee-track {
-    animation: none;
-    width: auto;
-    flex-wrap: wrap;
-    justify-content: center;
   }
 
   *,
