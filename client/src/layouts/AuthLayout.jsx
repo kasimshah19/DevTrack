@@ -40,7 +40,7 @@ export default function AuthLayout() {
           className="pointer-events-none absolute -top-24 -right-24 h-80 w-80 rounded-full bg-violet-400/25 blur-3xl"
         />
 
-        <Link to={ROUTES.DASHBOARD} className="relative z-10 flex items-center gap-2.5">
+        <Link to={ROUTES.HOME} className="relative z-10 flex items-center gap-2.5">
           <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-white/15 backdrop-blur-xs">
             <Bug className="h-5 w-5 text-white" />
           </div>
@@ -88,7 +88,7 @@ export default function AuthLayout() {
           <ThemeToggle />
         </div>
 
-        <Link to={ROUTES.DASHBOARD} className="mb-6 flex items-center gap-2.5 lg:hidden">
+        <Link to={ROUTES.HOME} className="mb-6 flex items-center gap-2.5 lg:hidden">
           <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-600 to-violet-600 text-white shadow-sm">
             <Bug className="h-5 w-5" />
           </div>

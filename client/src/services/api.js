@@ -51,13 +51,15 @@ api.interceptors.response.use(
       }
 
       const requestUrl = error.config?.url || '';
-      const onAuthPage =
+      const onPublicPath =
         typeof window !== 'undefined' &&
-        (window.location.pathname === '/login' || window.location.pathname === '/register');
+        (window.location.pathname === '/' ||
+          window.location.pathname === '/login' ||
+          window.location.pathname === '/register');
       const isAuthEndpoint =
         requestUrl.includes('/auth/login') || requestUrl.includes('/auth/register');
 
-      if (typeof window !== 'undefined' && !onAuthPage && !isAuthEndpoint) {
+      if (typeof window !== 'undefined' && !onPublicPath && !isAuthEndpoint) {
         window.location.assign('/login');
       }
     }

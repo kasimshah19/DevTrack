@@ -12,6 +12,7 @@ import AuthLayout from './layouts/AuthLayout.jsx';
 import MainLayout from './layouts/MainLayout.jsx';
 import { ROUTES } from './utils/constants.js';
 
+const LandingPage = lazy(() => import('./pages/LandingPage.jsx'));
 const DashboardPage = lazy(() => import('./pages/DashboardPage.jsx'));
 const IssuesPage = lazy(() => import('./pages/IssuesPage.jsx'));
 const IssueFormPage = lazy(() => import('./pages/IssueFormPage.jsx'));
@@ -28,8 +29,8 @@ function PageFallback() {
   );
 }
 
-function TitledRoute({ title, element }) {
-  useDocumentTitle(title);
+function TitledRoute({ title, exact = false, element }) {
+  useDocumentTitle(title, exact);
   return element;
 }
 
@@ -52,6 +53,17 @@ export default function App() {
             />
             <Suspense fallback={<PageFallback />}>
               <Routes>
+                <Route
+                  path={ROUTES.HOME}
+                  element={
+                    <TitledRoute
+                      title="DevTrack | Issue & Bug Tracking for Software Teams"
+                      exact
+                      element={<LandingPage />}
+                    />
+                  }
+                />
+
                 <Route element={<PublicOnlyRoute />}>
                   <Route element={<AuthLayout />}>
                     <Route

@@ -1,7 +1,11 @@
 import { useEffect } from 'react';
 
-export function useDocumentTitle(title) {
+export function useDocumentTitle(title, exact = false) {
   useEffect(() => {
-    document.title = title ? `${title} | DevTrack` : 'DevTrack — Developer Issue & Bug Tracker';
-  }, [title]);
+    if (exact && title) {
+      document.title = title;
+      return;
+    }
+    document.title = title ? `${title} | DevTrack` : 'DevTrack | Issue & Bug Tracking for Software Teams';
+  }, [title, exact]);
 }
