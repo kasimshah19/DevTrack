@@ -93,19 +93,29 @@ Confirmed the `Issue` schema validations, `priorityRank` sort strategy, and Mong
 ## 4. Debugging
 
 ### Objective
-TO BE FILLED after real usage
+Review the MongoDB aggregation pipeline in `server/src/services/dashboard.service.js` for correctness, edge cases, and performance issues.
 
 ### Code0 Usage (prompt + suggestion)
-TO BE FILLED after real usage
+- **Prompt:**
+  > Review the aggregation pipeline in server/src/services/dashboard.service.js. Are there any correctness, edge-case, or performance issues with the $facet stages, $lookup, resolvedThisWeek, or resolutionRate?
+- **CodeZero Suggestion:**
+  - Claimed `$facet` was misused (claiming `$facet` takes an array of stages and that `facetResult.total` would be `undefined`).
+  - Claimed `$sort` + `$limit: 5` before `$lookup` in `recent` was a bug and should be moved after `$lookup`.
+  - Claimed `{ $match }, { $count }` in `resolvedThisWeek` was fragile and suggested combining them into invalid JS syntax, claimed `users` collection might not exist, and claimed `sevenDaysAgo` was static across restarts.
 
 ### Independent Verification
-TO BE FILLED after real usage
+- Verified against MongoDB documentation, Vitest (`11` passing tests in `server/tests/dashboard.test.js`), and live MongoDB Atlas execution:
+  - `$facet` in MongoDB accepts an object of named sub-pipelines (`{ total: [...], byStatus: [...] }`), and `Issue.aggregate` returns `[{ total, byStatus, ... }]`. CodeZero's suggested nested-array `$facet` syntax is invalid MongoDB syntax.
+  - Running `$sort` + `$limit: 5` *before* `$lookup` is the correct optimization: MongoDB only joins the top 5 documents instead of the entire collection.
+  - Mongoose maps the `User` model to the `users` collection, `$lookup` is already a left outer join, `$unwind` uses `preserveNullAndEmptyArrays: true`, and `sevenDaysAgo` is computed per request inside `getDashboardStats()`.
+  - Confirmed one minor edge case: if a creator user is missing (`$creator._id` is null), projecting `createdBy` conditionally via `$cond` avoids `{ id: null }`.
 
 ### Changes Implemented (accepted/modified/rejected)
-TO BE FILLED after real usage
+- **Accepted (minor null guard):** Added a `$cond` check on `createdBy` in `dashboard.service.js` so a missing creator projects `null`.
+- **Rejected:** Rewriting `$facet` into invalid nested arrays, moving `$limit: 5` after `$lookup` (would hurt performance), and adding `how: 'left'` (invalid `$lookup` option).
 
 ### Final Outcome
-TO BE FILLED after real usage
+Caught multiple inaccurate AI claims through direct testing and MongoDB verification, kept the fast single-round-trip `$facet` pipeline intact, added a small null-safety guard for `createdBy`, and confirmed all 60 backend tests pass.
 
 ---
 

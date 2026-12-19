@@ -56,8 +56,14 @@ export async function getDashboardStats(userId, { scope = 'all' } = {}) {
               type: 1,
               createdAt: 1,
               createdBy: {
-                id: { $toString: '$creator._id' },
-                name: '$creator.name',
+                $cond: {
+                  if: '$creator._id',
+                  then: {
+                    id: { $toString: '$creator._id' },
+                    name: '$creator.name',
+                  },
+                  else: null,
+                },
               },
             },
           },
