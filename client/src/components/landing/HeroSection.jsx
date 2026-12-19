@@ -56,7 +56,7 @@ const STATIC_PREVIEW_ISSUES = [
 ];
 
 /**
- * Hero section with plain-language product definition, 3-step summary, and glass mockup.
+ * Hero section with plain-language definition, 3-step summary, and non-overlapping floating chips.
  * @param {{ isAuthenticated: boolean }} props
  */
 export default function HeroSection({ isAuthenticated }) {
@@ -112,12 +112,12 @@ export default function HeroSection({ isAuthenticated }) {
   const liveCycle = CYCLE_STATES[cycleIndex];
 
   return (
-    <section className="relative overflow-hidden pt-7 pb-12 sm:pt-10 sm:pb-14">
+    <section className="relative overflow-hidden pt-6 pb-12 sm:pt-9 sm:pb-14">
       <div aria-hidden="true" className="landing-grid-bg pointer-events-none absolute inset-0" />
       <div aria-hidden="true" className="landing-noise pointer-events-none absolute inset-0 opacity-60" />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute top-0 left-1/2 h-40 w-[44rem] -translate-x-1/2 bg-gradient-to-b from-indigo-500/15 via-violet-500/5 to-transparent blur-2xl"
+        className="pointer-events-none absolute top-0 left-1/2 h-44 w-[46rem] -translate-x-1/2 bg-gradient-to-b from-indigo-500/15 via-violet-500/5 to-transparent blur-2xl"
       />
       <div
         aria-hidden="true"
@@ -135,19 +135,19 @@ export default function HeroSection({ isAuthenticated }) {
             What is DevTrack?
           </span>
 
-          <h1 className="mt-3.5 text-[clamp(2.35rem,5.2vw,4rem)] leading-[1.08] font-bold tracking-[-0.03em] text-slate-900 dark:text-zinc-50">
+          <h1 className="mt-3 text-[clamp(2.35rem,5.2vw,4rem)] leading-[1.08] font-bold tracking-[-0.03em] text-slate-900 dark:text-zinc-50">
             Track bugs. Ship{' '}
             <span className="gradient-shimmer bg-gradient-to-r from-indigo-600 via-violet-500 to-teal-500 bg-clip-text text-transparent dark:from-indigo-400 dark:via-violet-400 dark:to-teal-400">
               faster.
             </span>
           </h1>
 
-          <p className="mx-auto mt-3.5 max-w-2xl text-[clamp(0.98rem,1.55vw,1.1rem)] leading-relaxed text-slate-600 dark:text-zinc-300">
+          <p className="mx-auto mt-3 max-w-2xl text-[clamp(0.98rem,1.55vw,1.1rem)] leading-relaxed text-slate-600 dark:text-zinc-300">
             DevTrack is a bug and task tracker for software teams. Report problems, set priorities,
             assign a status, and follow each issue until it is fixed, all in one place.
           </p>
 
-          <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
+          <div className="mt-5 flex flex-wrap items-center justify-center gap-3">
             {isAuthenticated ? (
               <Link to={ROUTES.DASHBOARD}>
                 <Button
@@ -182,8 +182,7 @@ export default function HeroSection({ isAuthenticated }) {
             )}
           </div>
 
-          {/* Plain-English 3-step summary */}
-          <div className="mt-5 flex flex-wrap items-center justify-center gap-x-2.5 gap-y-1.5 text-xs text-slate-600 dark:text-zinc-400">
+          <div className="mt-4 flex flex-wrap items-center justify-center gap-x-2.5 gap-y-1.5 text-xs text-slate-600 dark:text-zinc-400">
             <span className="font-semibold text-slate-800 dark:text-zinc-200">In 3 steps:</span>
             <span className="inline-flex items-center gap-1 rounded-full border border-slate-200/90 bg-white/85 px-2.5 py-1 dark:border-zinc-800 dark:bg-zinc-900/85">
               <ClipboardPlus className="h-3.5 w-3.5 text-indigo-600 dark:text-indigo-400" />
@@ -202,31 +201,31 @@ export default function HeroSection({ isAuthenticated }) {
           </div>
         </div>
 
-        {/* Interactive Product Preview Mockup */}
+        {/* Mockup wrapper sized to leave outer gutter for floating chips so nothing overlaps */}
         <div
           ref={mockupRef}
           onMouseMove={handleMockupMove}
           onMouseLeave={resetTilt}
-          className="relative mx-auto mt-8 max-w-5xl [perspective:1200px]"
+          className="relative mx-auto mt-8 max-w-4xl [perspective:1200px]"
         >
-          {/* Floating chips (desktop only) */}
+          {/* Floating chips positioned OUTSIDE the mockup frame corners */}
           <div
             aria-hidden="true"
-            className="float-slow absolute -top-4 -left-3 z-20 hidden items-center gap-1.5 rounded-full border border-red-200 bg-white px-3 py-1.5 text-xs font-medium text-red-700 shadow-md lg:flex dark:border-red-900/70 dark:bg-zinc-900 dark:text-red-300"
+            className="float-slow absolute top-10 -left-4 z-20 hidden -translate-x-full items-center gap-1.5 rounded-full border border-red-200 bg-white px-3 py-1.5 text-xs font-medium whitespace-nowrap text-red-700 shadow-lg xl:flex dark:border-red-900/70 dark:bg-zinc-900 dark:text-red-300"
           >
             <span className="h-2 w-2 rounded-full bg-red-500" />
             Critical priority
           </div>
           <div
             aria-hidden="true"
-            className="float-slow absolute -top-3 right-6 z-20 hidden items-center gap-1.5 rounded-full border border-emerald-200 bg-white px-3 py-1.5 text-xs font-medium text-emerald-700 shadow-md [animation-delay:1.4s] lg:flex dark:border-emerald-900/70 dark:bg-zinc-900 dark:text-emerald-300"
+            className="float-slow absolute top-14 -right-4 z-20 hidden translate-x-full items-center gap-1.5 rounded-full border border-emerald-200 bg-white px-3 py-1.5 text-xs font-medium whitespace-nowrap text-emerald-700 shadow-lg [animation-delay:1.4s] xl:flex dark:border-emerald-900/70 dark:bg-zinc-900 dark:text-emerald-300"
           >
             <CheckCircle2 className="h-3.5 w-3.5" />
             Resolved with note
           </div>
           <div
             aria-hidden="true"
-            className="float-slow absolute right-8 -bottom-3 z-20 hidden items-center gap-1.5 rounded-full border border-slate-200 bg-white px-3 py-1.5 font-mono text-[11px] text-slate-600 shadow-md [animation-delay:2.6s] lg:flex dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300"
+            className="float-slow absolute -right-4 bottom-10 z-20 hidden translate-x-full items-center gap-1.5 rounded-full border border-slate-200 bg-white px-3 py-1.5 font-mono text-[11px] whitespace-nowrap text-slate-600 shadow-lg [animation-delay:2.6s] xl:flex dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300"
           >
             <Search className="h-3 w-3 text-indigo-500" />
             Search: login bug
@@ -236,9 +235,9 @@ export default function HeroSection({ isAuthenticated }) {
             style={{
               transform: `rotateX(${tilt.rx}deg) rotateY(${tilt.ry}deg)`,
             }}
-            className="relative rounded-2xl bg-gradient-to-b from-indigo-500/35 via-violet-500/20 to-slate-200/70 p-px shadow-2xl shadow-indigo-950/10 transition-transform duration-200 ease-out dark:to-zinc-800/70 dark:shadow-black/50"
+            className="relative rounded-2xl bg-gradient-to-b from-indigo-500/40 via-violet-500/25 to-slate-200/70 p-px shadow-[0_24px_60px_-15px_rgba(79,70,229,0.22)] transition-transform duration-200 ease-out dark:to-zinc-800/70 dark:shadow-[0_24px_60px_-15px_rgba(0,0,0,0.65)]"
           >
-            <div className="overflow-hidden rounded-[15px] bg-white/95 backdrop-blur-xs dark:bg-zinc-900/95">
+            <div className="relative overflow-hidden rounded-[15px] bg-white/95 backdrop-blur-xs dark:bg-zinc-900/95">
               <div className="flex items-center justify-between border-b border-slate-200 bg-slate-50 px-4 py-2.5 dark:border-zinc-800 dark:bg-zinc-950">
                 <div className="flex items-center gap-1.5" aria-hidden="true">
                   <span className="h-2.5 w-2.5 rounded-full bg-red-400/80" />
@@ -323,7 +322,8 @@ export default function HeroSection({ isAuthenticated }) {
                             fill="none"
                             stroke={seg.color}
                             strokeWidth="3.6"
-                            strokeDasharray={`${seg.pct} ${100 - seg.pct}`}
+                            strokeLinecap="round"
+                            strokeDasharray={`${Math.max(0, seg.pct - 1.5)} ${100 - Math.max(0, seg.pct - 1.5)}`}
                             strokeDashoffset={-seg.offset}
                           />
                         ))}
@@ -357,7 +357,7 @@ export default function HeroSection({ isAuthenticated }) {
                         <div className="mt-0.5 flex flex-wrap items-center gap-2 text-[11px] text-slate-500 dark:text-zinc-400">
                           <span>Bug · Critical</span>
                           {liveCycle.hint && (
-                            <span className="text-emerald-600 dark:text-emerald-400">
+                            <span className="font-medium text-emerald-700 dark:text-emerald-400">
                               · {liveCycle.hint}
                             </span>
                           )}
@@ -405,6 +405,12 @@ export default function HeroSection({ isAuthenticated }) {
                   </div>
                 </div>
               </div>
+
+              {/* Subtle bottom reflection fade */}
+              <div
+                aria-hidden="true"
+                className="pointer-events-none h-4 bg-gradient-to-t from-slate-100/80 to-transparent dark:from-zinc-950/80"
+              />
             </div>
           </div>
 

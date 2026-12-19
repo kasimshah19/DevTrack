@@ -3,7 +3,7 @@ import { useCountUp } from '../../hooks/useCountUp.js';
 import { useScrollReveal } from '../../hooks/useScrollReveal.js';
 
 /**
- * Slim strip highlighting 4 verified facts about DevTrack.
+ * Slim strip highlighting 4 verified facts with vertical separators and gradient icon chips.
  */
 export default function TrustStrip() {
   const { ref, visible } = useScrollReveal();
@@ -22,20 +22,24 @@ export default function TrustStrip() {
     <section
       ref={ref}
       aria-label="Verified project facts"
-      className={`reveal-section border-y border-slate-200/80 bg-white/70 py-5 dark:border-zinc-800/80 dark:bg-zinc-900/40 ${
+      className={`reveal-section relative bg-white/80 py-6 dark:bg-zinc-900/45 ${
         visible ? 'reveal-visible' : ''
       }`}
     >
-      <div className="mx-auto grid max-w-6xl grid-cols-2 gap-4 px-4 sm:px-6 lg:grid-cols-4">
+      <div className="section-divider absolute top-0 right-0 left-0" aria-hidden="true" />
+      <div className="mx-auto grid max-w-6xl grid-cols-2 gap-y-5 px-4 sm:px-6 lg:grid-cols-4 lg:divide-x lg:divide-slate-200/80 dark:lg:divide-zinc-800/80">
         {facts.map((item) => {
           const Icon = item.icon;
           return (
-            <div key={item.label} className="flex items-center justify-center gap-2.5 text-center sm:justify-start">
-              <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-indigo-50 text-indigo-600 dark:bg-indigo-950/70 dark:text-indigo-400">
-                <Icon className="h-4 w-4" />
+            <div
+              key={item.label}
+              className="flex items-center justify-center gap-3 px-2 lg:justify-center lg:px-6"
+            >
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-indigo-200/70 bg-gradient-to-br from-indigo-500/15 to-violet-500/15 text-indigo-600 dark:border-indigo-900/70 dark:text-indigo-400">
+                <Icon className="h-4.5 w-4.5" />
               </div>
               <div className="text-left">
-                <p className="font-mono text-sm font-semibold text-slate-900 dark:text-zinc-100">
+                <p className="font-mono text-lg font-bold tracking-tight text-slate-900 sm:text-xl dark:text-zinc-100">
                   {item.value}
                 </p>
                 <p className="text-xs text-slate-600 dark:text-zinc-400">{item.label}</p>
@@ -44,6 +48,7 @@ export default function TrustStrip() {
           );
         })}
       </div>
+      <div className="section-divider absolute right-0 bottom-0 left-0" aria-hidden="true" />
     </section>
   );
 }
