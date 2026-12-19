@@ -1,27 +1,39 @@
+import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, ExternalLink } from 'lucide-react';
+import { ArrowRight, CheckCircle2, ExternalLink, Search, ShieldCheck, Webhook } from 'lucide-react';
 import Button from '../ui/Button.jsx';
+import { useCountUp } from '../../hooks/useCountUp.js';
 import { ROUTES } from '../../utils/constants.js';
 
-const PREVIEW_STATS = [
-  { label: 'Total Issues', value: '24', accent: 'text-slate-900 dark:text-zinc-100' },
-  { label: 'Open', value: '8', accent: 'text-indigo-600 dark:text-indigo-400' },
-  { label: 'In Progress', value: '5', accent: 'text-amber-600 dark:text-amber-400' },
-  { label: 'Resolved', value: '11', accent: 'text-emerald-600 dark:text-emerald-400' },
+const DONUT_SEGMENTS = [
+  { label: 'Open', count: 6, pct: 25, offset: 0, color: '#6366f1', dotClass: 'bg-indigo-500' },
+  { label: 'In Progress', count: 4, pct: 16.7, offset: 25, color: '#f59e0b', dotClass: 'bg-amber-500' },
+  { label: 'Resolved', count: 9, pct: 37.5, offset: 41.7, color: '#10b981', dotClass: 'bg-emerald-500' },
+  { label: 'Closed', count: 5, pct: 20.8, offset: 79.2, color: '#64748b', dotClass: 'bg-slate-500' },
 ];
 
-const PREVIEW_ISSUES = [
+const CYCLE_STATES = [
   {
-    title: 'Fix JWT refresh race on concurrent tabs',
-    type: 'Bug',
-    priority: 'Critical',
-    priorityClass: 'bg-red-50 text-red-700 dark:bg-red-950/60 dark:text-red-300',
-    status: 'In Progress',
-    statusClass: 'bg-amber-50 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300',
+    label: 'Open',
+    badgeClass: 'bg-indigo-50 text-indigo-700 dark:bg-indigo-950/70 dark:text-indigo-300',
+    hint: '',
   },
   {
+    label: 'In Progress',
+    badgeClass: 'bg-amber-50 text-amber-700 dark:bg-amber-950/70 dark:text-amber-300',
+    hint: '',
+  },
+  {
+    label: 'Resolved',
+    badgeClass: 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/70 dark:text-emerald-300',
+    hint: 'resolution note added',
+  },
+];
+
+const STATIC_PREVIEW_ISSUES = [
+  {
     title: 'Add regex escaping to issue title search',
-    type: 'Bug',
+    type: 'Bug · High',
     priority: 'High',
     priorityClass: 'bg-amber-50 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300',
     status: 'Resolved',
@@ -29,195 +41,373 @@ const PREVIEW_ISSUES = [
   },
   {
     title: 'Document Postman collection endpoints',
-    type: 'Task',
+    type: 'Task · Medium',
     priority: 'Medium',
     priorityClass: 'bg-sky-50 text-sky-700 dark:bg-sky-950/60 dark:text-sky-300',
-    status: 'Open',
-    statusClass: 'bg-indigo-50 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300',
+    status: 'Closed',
+    statusClass: 'bg-slate-100 text-slate-700 dark:bg-zinc-800 dark:text-zinc-300',
   },
 ];
 
 /**
- * Hero section with primary CTAs and an HTML/CSS illustrative product preview.
+ * Hero section with aurora background, shimmer headline, and interactive live-preview mockup.
  * @param {{ isAuthenticated: boolean }} props
  */
 export default function HeroSection({ isAuthenticated }) {
+  const mockupRef = useRef(null);
+  const [mockupInView, setMockupInView] = useState(true);
+  const [tilt, setTilt] = useState({ rx: 0, ry: 0 });
+  const [cycleIndex, setCycleIndex] = useState(0);
+
+  const reducedMotion =
+    typeof window !== 'undefined' &&
+    window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+
+  const totalCount = useCountUp(24, mockupInView, 700);
+  const openCount = useCountUp(6, mockupInView, 700);
+  const inProgressCount = useCountUp(4, mockupInView, 700);
+  const resolvedCount = useCountUp(9, mockupInView, 700);
+
+  useEffect(() => {
+    if (!mockupRef.current || typeof IntersectionObserver === 'undefined') return undefined;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        setMockupInView(entries[0]?.isIntersecting ?? true);
+      },
+      { threshold: 0.1 }
+    );
+    observer.observe(mockupRef.current);
+    return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
+    if (reducedMotion || !mockupInView) return undefined;
+    const timer = window.setInterval(() => {
+      setCycleIndex((prev) => (prev + 1) % CYCLE_STATES.length);
+    }, 2600);
+    return () => window.clearInterval(timer);
+  }, [reducedMotion, mockupInView]);
+
+  const handleMockupMove = (event) => {
+    if (
+      reducedMotion ||
+      typeof window === 'undefined' ||
+      window.matchMedia?.('(pointer: coarse)').matches
+    ) {
+      return;
+    }
+    const rect = event.currentTarget.getBoundingClientRect();
+    const x = (event.clientX - rect.left) / rect.width - 0.5;
+    const y = (event.clientY - rect.top) / rect.height - 0.5;
+    setTilt({ rx: Number((-y * 5).toFixed(2)), ry: Number((x * 5).toFixed(2)) });
+  };
+
+  const resetTilt = () => setTilt({ rx: 0, ry: 0 });
+  const liveCycle = CYCLE_STATES[cycleIndex];
+
   return (
-    <section className="relative overflow-hidden border-b border-slate-200/80 pt-14 pb-20 sm:pt-20 sm:pb-24 dark:border-zinc-800/80">
+    <section className="relative overflow-hidden pt-8 pb-14 sm:pt-12 sm:pb-16">
+      {/* Layered CSS aurora + masked grid + top beam */}
       <div aria-hidden="true" className="landing-grid-bg pointer-events-none absolute inset-0" />
       <div
         aria-hidden="true"
-        className="landing-glow pointer-events-none absolute -top-28 left-1/2 h-80 w-[38rem] -translate-x-1/2 rounded-full bg-gradient-to-r from-indigo-500/20 via-violet-500/20 to-sky-500/20 blur-3xl"
+        className="pointer-events-none absolute top-0 left-1/2 h-40 w-[44rem] -translate-x-1/2 bg-gradient-to-b from-indigo-500/15 via-violet-500/5 to-transparent blur-2xl"
+      />
+      <div
+        aria-hidden="true"
+        className="landing-glow pointer-events-none absolute -top-24 left-1/4 h-72 w-72 rounded-full bg-indigo-500/15 blur-3xl dark:bg-indigo-500/20"
+      />
+      <div
+        aria-hidden="true"
+        className="landing-glow pointer-events-none absolute top-12 right-1/4 h-64 w-64 rounded-full bg-violet-500/15 blur-3xl dark:bg-violet-500/20"
       />
 
       <div className="relative mx-auto max-w-6xl px-4 sm:px-6">
         <div className="mx-auto max-w-3xl text-center">
-          <span className="inline-flex items-center gap-2 rounded-full border border-indigo-200 bg-indigo-50/80 px-3 py-1 text-xs font-medium text-indigo-700 dark:border-indigo-900/70 dark:bg-indigo-950/60 dark:text-indigo-300">
-            MERN Issue &amp; Bug Tracker
-          </span>
+          <a
+            href="https://github.com/kasimshah19/DevTrack"
+            target="_blank"
+            rel="noreferrer"
+            className="inline-flex min-h-8 items-center gap-2 rounded-full border border-indigo-200/90 bg-indigo-50/90 px-3.5 py-1 text-xs font-medium text-indigo-700 shadow-xs transition-colors hover:border-indigo-300 hover:bg-indigo-100/80 dark:border-indigo-900/80 dark:bg-indigo-950/60 dark:text-indigo-300 dark:hover:border-indigo-700"
+          >
+            <span className="h-1.5 w-1.5 rounded-full bg-indigo-600 dark:bg-indigo-400" />
+            Open source MERN project
+            <ExternalLink className="h-3 w-3" />
+          </a>
 
-          <h1 className="mt-5 text-4xl font-bold tracking-tight text-slate-900 sm:text-5xl lg:text-6xl dark:text-zinc-50">
-            Track bugs. Ship faster.
+          <h1 className="mt-4 text-[clamp(2.35rem,5.2vw,4rem)] leading-[1.08] font-bold tracking-[-0.03em] text-slate-900 dark:text-zinc-50">
+            Track bugs. Ship{' '}
+            <span className="gradient-shimmer bg-gradient-to-r from-indigo-600 via-violet-500 to-sky-500 bg-clip-text text-transparent dark:from-indigo-400 dark:via-violet-400 dark:to-sky-400">
+              faster.
+            </span>
           </h1>
 
-          <p className="mt-5 text-base leading-relaxed text-slate-600 sm:text-lg dark:text-zinc-400">
+          <p className="mx-auto mt-4 max-w-2xl text-[clamp(0.98rem,1.6vw,1.125rem)] leading-relaxed text-slate-600 dark:text-zinc-400">
             A lightweight issue and bug tracking system for software teams to report, prioritise,
-            track, and resolve bugs and tasks in one structured workspace.
+            track, and resolve bugs and tasks with enforced workflow rules.
           </p>
 
-          <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
+          <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
             {isAuthenticated ? (
               <Link to={ROUTES.DASHBOARD}>
-                <Button size="lg" className="min-h-11 px-6">
+                <Button
+                  size="lg"
+                  className="btn-shine group min-h-11 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 px-6 shadow-md shadow-indigo-600/20 hover:from-indigo-500 hover:to-violet-500 active:scale-[0.99]"
+                >
                   Open dashboard
-                  <ArrowRight className="h-4 w-4" />
+                  <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
                 </Button>
               </Link>
             ) : (
               <>
                 <Link to={ROUTES.REGISTER}>
-                  <Button size="lg" className="min-h-11 px-6">
+                  <Button
+                    size="lg"
+                    className="btn-shine group min-h-11 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 px-6 shadow-md shadow-indigo-600/20 hover:from-indigo-500 hover:to-violet-500 active:scale-[0.99]"
+                  >
                     Get started free
-                    <ArrowRight className="h-4 w-4" />
+                    <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
                   </Button>
                 </Link>
                 <Link to={ROUTES.LOGIN}>
-                  <Button variant="secondary" size="lg" className="min-h-11 px-6">
+                  <Button
+                    variant="secondary"
+                    size="lg"
+                    className="min-h-11 rounded-xl px-6 transition-all hover:border-indigo-300 hover:shadow-sm dark:hover:border-indigo-700"
+                  >
                     Log in
                   </Button>
                 </Link>
               </>
             )}
+          </div>
 
-            <a
-              href="https://github.com/kasimshah19/DevTrack"
-              target="_blank"
-              rel="noreferrer"
-              className="inline-flex min-h-11 items-center gap-2 rounded-lg px-4 py-2 text-sm font-medium text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-500 dark:text-zinc-400 dark:hover:bg-zinc-900 dark:hover:text-zinc-100"
-            >
-              <ExternalLink className="h-4 w-4" />
-              View on GitHub
-            </a>
+          {/* Real micro-facts */}
+          <div className="mt-5 flex flex-wrap items-center justify-center gap-2 text-xs text-slate-600 dark:text-zinc-400">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-slate-200/90 bg-white/80 px-2.5 py-1 dark:border-zinc-800 dark:bg-zinc-900/80">
+              <ShieldCheck className="h-3.5 w-3.5 text-indigo-600 dark:text-indigo-400" />
+              JWT secured
+            </span>
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-slate-200/90 bg-white/80 px-2.5 py-1 dark:border-zinc-800 dark:bg-zinc-900/80">
+              <Webhook className="h-3.5 w-3.5 text-indigo-600 dark:text-indigo-400" />
+              11 REST endpoints
+            </span>
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-slate-200/90 bg-white/80 px-2.5 py-1 dark:border-zinc-800 dark:bg-zinc-900/80">
+              <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />
+              76 automated tests
+            </span>
           </div>
         </div>
 
-        {/* Product preview mockup */}
-        <div className="mx-auto mt-14 max-w-4xl">
-          <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xl shadow-indigo-950/5 transition-transform duration-300 sm:hover:-translate-y-0.5 dark:border-zinc-800 dark:bg-zinc-900 dark:shadow-black/40">
-            <div className="flex items-center justify-between border-b border-slate-200 bg-slate-50 px-4 py-2.5 dark:border-zinc-800 dark:bg-zinc-950">
-              <div className="flex items-center gap-1.5" aria-hidden="true">
-                <span className="h-2.5 w-2.5 rounded-full bg-red-400/80" />
-                <span className="h-2.5 w-2.5 rounded-full bg-amber-400/80" />
-                <span className="h-2.5 w-2.5 rounded-full bg-emerald-400/80" />
-              </div>
-              <span className="font-mono text-[11px] text-slate-500 dark:text-zinc-500">
-                devtrack / dashboard
-              </span>
-              <span className="text-[11px] font-medium text-indigo-600 dark:text-indigo-400">
-                All issues
-              </span>
-            </div>
+        {/* Interactive Product Preview Mockup */}
+        <div
+          ref={mockupRef}
+          onMouseMove={handleMockupMove}
+          onMouseLeave={resetTilt}
+          className="relative mx-auto mt-9 max-w-5xl [perspective:1200px]"
+        >
+          {/* Floating chips (desktop only) */}
+          <div
+            aria-hidden="true"
+            className="float-slow absolute -top-4 -left-3 z-20 hidden items-center gap-1.5 rounded-full border border-red-200 bg-white px-3 py-1.5 text-xs font-medium text-red-700 shadow-md lg:flex dark:border-red-900/70 dark:bg-zinc-900 dark:text-red-300"
+          >
+            <span className="h-2 w-2 rounded-full bg-red-500" />
+            Critical priority
+          </div>
+          <div
+            aria-hidden="true"
+            className="float-slow absolute -top-3 right-6 z-20 hidden items-center gap-1.5 rounded-full border border-emerald-200 bg-white px-3 py-1.5 text-xs font-medium text-emerald-700 shadow-md [animation-delay:1.4s] lg:flex dark:border-emerald-900/70 dark:bg-zinc-900 dark:text-emerald-300"
+          >
+            <CheckCircle2 className="h-3.5 w-3.5" />
+            Resolved with note
+          </div>
+          <div
+            aria-hidden="true"
+            className="float-slow absolute right-8 -bottom-3 z-20 hidden items-center gap-1.5 rounded-full border border-slate-200 bg-white px-3 py-1.5 font-mono text-[11px] text-slate-600 shadow-md [animation-delay:2.6s] lg:flex dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300"
+          >
+            <Search className="h-3 w-3 text-indigo-500" />
+            Search: login bug
+          </div>
 
-            <div className="space-y-5 p-4 sm:p-6">
-              <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-                {PREVIEW_STATS.map((stat) => (
-                  <div
-                    key={stat.label}
-                    className="rounded-xl border border-slate-200/90 bg-slate-50/70 p-3 dark:border-zinc-800 dark:bg-zinc-950/60"
-                  >
+          <div
+            style={{
+              transform: `rotateX(${tilt.rx}deg) rotateY(${tilt.ry}deg)`,
+            }}
+            className="relative rounded-2xl bg-gradient-to-b from-indigo-500/30 via-violet-500/20 to-slate-200/60 p-px shadow-2xl shadow-indigo-950/10 transition-transform duration-200 ease-out dark:to-zinc-800/70 dark:shadow-black/50"
+          >
+            <div className="overflow-hidden rounded-[15px] bg-white dark:bg-zinc-900">
+              <div className="flex items-center justify-between border-b border-slate-200 bg-slate-50 px-4 py-2.5 dark:border-zinc-800 dark:bg-zinc-950">
+                <div className="flex items-center gap-1.5" aria-hidden="true">
+                  <span className="h-2.5 w-2.5 rounded-full bg-red-400/80" />
+                  <span className="h-2.5 w-2.5 rounded-full bg-amber-400/80" />
+                  <span className="h-2.5 w-2.5 rounded-full bg-emerald-400/80" />
+                </div>
+                <span className="font-mono text-[11px] text-slate-500 dark:text-zinc-400">
+                  devtrack / dashboard
+                </span>
+                <span className="rounded-full bg-indigo-50 px-2 py-0.5 text-[11px] font-medium text-indigo-700 dark:bg-indigo-950/70 dark:text-indigo-300">
+                  Scope: All
+                </span>
+              </div>
+
+              <div className="space-y-4 p-4 sm:p-6">
+                <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+                  <div className="rounded-xl border border-slate-200/90 bg-slate-50/80 p-3 dark:border-zinc-800 dark:bg-zinc-950/70">
                     <p className="text-[11px] font-medium text-slate-500 dark:text-zinc-400">
-                      {stat.label}
+                      Total Issues
                     </p>
-                    <p className={`mt-1 text-xl font-semibold ${stat.accent}`}>{stat.value}</p>
+                    <p className="mt-1 text-2xl font-semibold text-slate-900 dark:text-zinc-100">
+                      {totalCount}
+                    </p>
                   </div>
-                ))}
-              </div>
-
-              <div className="grid gap-4 md:grid-cols-3">
-                <div className="hidden flex-col justify-between rounded-xl border border-slate-200/90 bg-slate-50/70 p-3.5 sm:flex dark:border-zinc-800 dark:bg-zinc-950/60">
-                  <p className="text-xs font-medium text-slate-700 dark:text-zinc-300">
-                    Status Mix
-                  </p>
-                  <div className="my-3 flex items-center gap-4">
-                    <svg viewBox="0 0 36 36" className="h-14 w-14 shrink-0 -rotate-90" aria-hidden="true">
-                      <circle
-                        cx="18"
-                        cy="18"
-                        r="14"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth="4"
-                        className="text-slate-200 dark:text-zinc-800"
-                      />
-                      <circle
-                        cx="18"
-                        cy="18"
-                        r="14"
-                        fill="none"
-                        stroke="#6366f1"
-                        strokeWidth="4"
-                        strokeDasharray="34 88"
-                      />
-                      <circle
-                        cx="18"
-                        cy="18"
-                        r="14"
-                        fill="none"
-                        stroke="#10b981"
-                        strokeWidth="4"
-                        strokeDasharray="40 88"
-                        strokeDashoffset="-34"
-                      />
-                    </svg>
-                    <div className="space-y-1 text-[11px] text-slate-600 dark:text-zinc-400">
-                      <div className="flex items-center gap-1.5">
-                        <span className="h-2 w-2 rounded-full bg-indigo-500" />
-                        Open (33%)
-                      </div>
-                      <div className="flex items-center gap-1.5">
-                        <span className="h-2 w-2 rounded-full bg-emerald-500" />
-                        Resolved (46%)
-                      </div>
-                    </div>
+                  <div className="rounded-xl border border-slate-200/90 bg-slate-50/80 p-3 dark:border-zinc-800 dark:bg-zinc-950/70">
+                    <p className="text-[11px] font-medium text-slate-500 dark:text-zinc-400">Open</p>
+                    <p className="mt-1 text-2xl font-semibold text-indigo-600 dark:text-indigo-400">
+                      {openCount}
+                    </p>
                   </div>
-                  <p className="text-[11px] text-slate-500 dark:text-zinc-500">
-                    45.8% resolution rate
-                  </p>
+                  <div className="rounded-xl border border-slate-200/90 bg-slate-50/80 p-3 dark:border-zinc-800 dark:bg-zinc-950/70">
+                    <p className="text-[11px] font-medium text-slate-500 dark:text-zinc-400">
+                      In Progress
+                    </p>
+                    <p className="mt-1 text-2xl font-semibold text-amber-600 dark:text-amber-400">
+                      {inProgressCount}
+                    </p>
+                  </div>
+                  <div className="rounded-xl border border-slate-200/90 bg-slate-50/80 p-3 dark:border-zinc-800 dark:bg-zinc-950/70">
+                    <p className="text-[11px] font-medium text-slate-500 dark:text-zinc-400">
+                      Resolved
+                    </p>
+                    <p className="mt-1 text-2xl font-semibold text-emerald-600 dark:text-emerald-400">
+                      {resolvedCount}
+                    </p>
+                  </div>
                 </div>
 
-                <div className="space-y-2 md:col-span-2">
-                  {PREVIEW_ISSUES.map((issue) => (
-                    <div
-                      key={issue.title}
-                      className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200/90 bg-white px-3.5 py-2.5 dark:border-zinc-800 dark:bg-zinc-950/60"
-                    >
+                <div className="grid gap-4 md:grid-cols-3">
+                  {/* Accurate 4-segment SVG donut matching legend */}
+                  <div className="flex flex-col justify-between rounded-xl border border-slate-200/90 bg-slate-50/80 p-4 dark:border-zinc-800 dark:bg-zinc-950/70">
+                    <div className="flex items-center justify-between">
+                      <p className="text-xs font-semibold text-slate-800 dark:text-zinc-200">
+                        Status Breakdown
+                      </p>
+                      <span className="font-mono text-[11px] text-slate-500 dark:text-zinc-400">
+                        24 total
+                      </span>
+                    </div>
+
+                    <div className="my-3 flex items-center gap-4">
+                      <svg
+                        viewBox="0 0 36 36"
+                        className="h-20 w-20 shrink-0 -rotate-90"
+                        role="img"
+                        aria-label="Illustrative status breakdown donut chart"
+                      >
+                        <circle
+                          cx="18"
+                          cy="18"
+                          r="15.9155"
+                          fill="none"
+                          stroke="currentColor"
+                          strokeWidth="3.6"
+                          className="text-slate-200 dark:text-zinc-800"
+                        />
+                        {DONUT_SEGMENTS.map((seg) => (
+                          <circle
+                            key={seg.label}
+                            cx="18"
+                            cy="18"
+                            r="15.9155"
+                            fill="none"
+                            stroke={seg.color}
+                            strokeWidth="3.6"
+                            strokeDasharray={`${seg.pct} ${100 - seg.pct}`}
+                            strokeDashoffset={-seg.offset}
+                          />
+                        ))}
+                      </svg>
+                      <ul className="grid flex-1 grid-cols-1 gap-1.5 text-[11px] text-slate-600 dark:text-zinc-400">
+                        {DONUT_SEGMENTS.map((seg) => (
+                          <li key={seg.label} className="flex items-center justify-between gap-2">
+                            <span className="flex items-center gap-1.5">
+                              <span className={`h-2 w-2 rounded-full ${seg.dotClass}`} />
+                              {seg.label}
+                            </span>
+                            <span className="font-mono font-medium text-slate-800 dark:text-zinc-200">
+                              {seg.count}
+                            </span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+
+                    <p className="text-[11px] text-slate-500 dark:text-zinc-400">
+                      58.3% resolved + closed (14 of 24)
+                    </p>
+                  </div>
+
+                  {/* Live cycling row + static rows */}
+                  <div className="space-y-2.5 md:col-span-2">
+                    <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-indigo-200/80 bg-white px-3.5 py-3 shadow-xs dark:border-indigo-900/60 dark:bg-zinc-950/80">
                       <div className="min-w-0">
-                        <p className="truncate text-xs font-medium text-slate-900 dark:text-zinc-100">
-                          {issue.title}
+                        <p className="truncate text-xs font-semibold text-slate-900 dark:text-zinc-100">
+                          Fix JWT validation on malformed header
                         </p>
-                        <p className="mt-0.5 text-[11px] text-slate-500 dark:text-zinc-500">
-                          {issue.type}
-                        </p>
+                        <div className="mt-0.5 flex flex-wrap items-center gap-2 text-[11px] text-slate-500 dark:text-zinc-400">
+                          <span>Bug · Critical</span>
+                          {liveCycle.hint && (
+                            <span className="text-emerald-600 dark:text-emerald-400">
+                              · {liveCycle.hint}
+                            </span>
+                          )}
+                        </div>
                       </div>
                       <div className="flex items-center gap-1.5">
-                        <span
-                          className={`rounded-full px-2 py-0.5 text-[11px] font-medium ${issue.priorityClass}`}
-                        >
-                          {issue.priority}
+                        <span className="rounded-full bg-red-50 px-2 py-0.5 text-[11px] font-medium text-red-700 dark:bg-red-950/60 dark:text-red-300">
+                          Critical
                         </span>
                         <span
-                          className={`rounded-full px-2 py-0.5 text-[11px] font-medium ${issue.statusClass}`}
+                          className={`rounded-full px-2.5 py-0.5 text-[11px] font-medium transition-colors duration-300 ${liveCycle.badgeClass}`}
                         >
-                          {issue.status}
+                          {liveCycle.label}
                         </span>
                       </div>
                     </div>
-                  ))}
+
+                    {STATIC_PREVIEW_ISSUES.map((issue) => (
+                      <div
+                        key={issue.title}
+                        className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200/90 bg-white px-3.5 py-2.5 dark:border-zinc-800 dark:bg-zinc-950/60"
+                      >
+                        <div className="min-w-0">
+                          <p className="truncate text-xs font-medium text-slate-900 dark:text-zinc-100">
+                            {issue.title}
+                          </p>
+                          <p className="mt-0.5 text-[11px] text-slate-500 dark:text-zinc-400">
+                            {issue.type}
+                          </p>
+                        </div>
+                        <div className="flex items-center gap-1.5">
+                          <span
+                            className={`rounded-full px-2 py-0.5 text-[11px] font-medium ${issue.priorityClass}`}
+                          >
+                            {issue.priority}
+                          </span>
+                          <span
+                            className={`rounded-full px-2 py-0.5 text-[11px] font-medium ${issue.statusClass}`}
+                          >
+                            {issue.status}
+                          </span>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
                 </div>
               </div>
             </div>
           </div>
-          <p className="mt-3 text-center text-xs text-slate-500 dark:text-zinc-500">
+
+          <p className="mt-3 text-center text-xs text-slate-500 dark:text-zinc-400">
             Illustrative preview
           </p>
         </div>
