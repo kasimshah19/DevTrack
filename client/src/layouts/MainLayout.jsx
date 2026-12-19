@@ -141,7 +141,7 @@ export default function MainLayout() {
             </button>
           </div>
         )}
-        <p className="font-mono text-xs text-slate-500 dark:text-zinc-500">Phase 3 · Issues</p>
+        <p className="font-mono text-xs text-slate-500 dark:text-zinc-500">DevTrack · MERN</p>
       </div>
     </div>
   );
