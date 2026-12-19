@@ -1,7 +1,8 @@
-import { useEffect, useState } from 'react';
-import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
-import { Bug, CirclePlus, LayoutDashboard, ListTodo, Menu, User, X } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
+import { Bug, CirclePlus, LayoutDashboard, ListTodo, LogOut, Menu, X } from 'lucide-react';
 import ThemeToggle from '../components/ui/ThemeToggle.jsx';
+import { useAuth } from '../hooks/useAuth.js';
 import { ROUTES } from '../utils/constants.js';
 
 const NAV_ITEMS = [
@@ -16,24 +17,57 @@ const PAGE_TITLES = {
   [ROUTES.ISSUE_NEW]: 'New Issue',
 };
 
+function getInitials(name = '') {
+  const parts = name.trim().split(/\s+/).filter(Boolean);
+  if (parts.length === 0) return 'U';
+  if (parts.length === 1) return parts[0][0].toUpperCase();
+  return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
+}
+
 export default function MainLayout() {
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const menuRef = useRef(null);
   const { pathname } = useLocation();
+  const navigate = useNavigate();
+  const { user, logout } = useAuth();
 
   useEffect(() => {
     setDrawerOpen(false);
+    setMenuOpen(false);
   }, [pathname]);
 
   useEffect(() => {
-    if (!drawerOpen) return undefined;
+    if (!drawerOpen && !menuOpen) return undefined;
+
     const handleKeyDown = (e) => {
-      if (e.key === 'Escape') setDrawerOpen(false);
+      if (e.key === 'Escape') {
+        setDrawerOpen(false);
+        setMenuOpen(false);
+      }
     };
+
+    const handleClickOutside = (e) => {
+      if (menuOpen && menuRef.current && !menuRef.current.contains(e.target)) {
+        setMenuOpen(false);
+      }
+    };
+
     window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [drawerOpen]);
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => {
+      window.removeEventListener('keydown', handleKeyDown);
+      document.removeEventListener('mousedown', handleClickOutside);
+    };
+  }, [drawerOpen, menuOpen]);
+
+  const handleLogout = () => {
+    logout();
+    navigate(ROUTES.LOGIN, { replace: true });
+  };
 
   const pageTitle = PAGE_TITLES[pathname] || 'Issue Details';
+  const initials = getInitials(user?.name);
 
   const sidebarContent = (
     <div className="flex h-full flex-col">
@@ -79,8 +113,32 @@ export default function MainLayout() {
         })}
       </nav>
 
+      {/* User summary in sidebar (especially helpful on mobile drawer) */}
       <div className="border-t border-slate-200 p-4 dark:border-zinc-800">
-        <p className="font-mono text-xs text-slate-500 dark:text-zinc-500">Phase 1 · Foundation</p>
+        {user && (
+          <div className="mb-3 flex items-center justify-between gap-2 lg:hidden">
+            <div className="flex min-w-0 items-center gap-2.5">
+              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-indigo-600 to-violet-600 text-xs font-semibold text-white">
+                {initials}
+              </span>
+              <div className="min-w-0">
+                <p className="truncate text-sm font-medium text-slate-900 dark:text-zinc-100">
+                  {user.name}
+                </p>
+                <p className="truncate text-xs text-slate-500 dark:text-zinc-400">{user.email}</p>
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={handleLogout}
+              aria-label="Log out"
+              className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-100 hover:text-red-600 dark:text-zinc-400 dark:hover:bg-zinc-800"
+            >
+              <LogOut className="h-4 w-4" />
+            </button>
+          </div>
+        )}
+        <p className="font-mono text-xs text-slate-500 dark:text-zinc-500">Phase 2 · Auth Ready</p>
       </div>
     </div>
   );
@@ -127,17 +185,49 @@ export default function MainLayout() {
 
           <div className="flex items-center gap-3">
             <ThemeToggle />
-            <Link
-              to={ROUTES.LOGIN}
-              aria-label="Account sign in"
-              title="Sign in (Phase 2)"
-              className="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 transition-colors hover:bg-slate-50 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:bg-zinc-800"
-            >
-              <span className="flex h-6 w-6 items-center justify-center rounded-full bg-indigo-100 text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300">
-                <User className="h-3.5 w-3.5" />
-              </span>
-              <span className="hidden sm:inline">Guest</span>
-            </Link>
+
+            {/* User dropdown */}
+            <div className="relative" ref={menuRef}>
+              <button
+                type="button"
+                onClick={() => setMenuOpen((prev) => !prev)}
+                aria-haspopup="menu"
+                aria-expanded={menuOpen}
+                aria-label="User account menu"
+                className="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-white p-1 pr-2.5 text-xs font-medium text-slate-700 transition-colors hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800"
+              >
+                <span className="flex h-7 w-7 items-center justify-center rounded-full bg-gradient-to-br from-indigo-600 to-violet-600 text-xs font-semibold text-white">
+                  {initials}
+                </span>
+                <span className="hidden max-w-28 truncate sm:inline">{user?.name || 'User'}</span>
+              </button>
+
+              {menuOpen && (
+                <div
+                  role="menu"
+                  aria-label="User menu"
+                  className="absolute right-0 mt-2 w-56 rounded-xl border border-slate-200 bg-white p-1.5 shadow-lg dark:border-zinc-800 dark:bg-zinc-900"
+                >
+                  <div className="border-b border-slate-100 px-3 py-2 dark:border-zinc-800">
+                    <p className="truncate text-sm font-medium text-slate-900 dark:text-zinc-100">
+                      {user?.name}
+                    </p>
+                    <p className="truncate text-xs text-slate-500 dark:text-zinc-400">
+                      {user?.email}
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    role="menuitem"
+                    onClick={handleLogout}
+                    className="mt-1 flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm text-red-600 transition-colors hover:bg-red-50 focus-visible:outline-none focus-visible:bg-red-50 dark:text-red-400 dark:hover:bg-red-950/40"
+                  >
+                    <LogOut className="h-4 w-4" />
+                    Log out
+                  </button>
+                </div>
+              )}
+            </div>
           </div>
         </header>
 

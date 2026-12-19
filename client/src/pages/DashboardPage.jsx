@@ -3,6 +3,7 @@ import Badge from '../components/ui/Badge.jsx';
 import Button from '../components/ui/Button.jsx';
 import Card from '../components/ui/Card.jsx';
 import Skeleton from '../components/ui/Skeleton.jsx';
+import { useAuth } from '../hooks/useAuth.js';
 import { useHealthCheck } from '../hooks/useHealthCheck.js';
 
 function formatUptime(seconds) {
@@ -23,8 +24,10 @@ const PLACEHOLDER_STATS = [
 ];
 
 export default function DashboardPage() {
+  const { user } = useAuth();
   const { health, loading, error, lastChecked, refresh } = useHealthCheck();
 
+  const firstName = user?.name?.trim().split(/\s+/)[0];
   const isHealthy = health?.status === 'ok';
   const dbConnected = health?.database === 'connected';
 
@@ -34,7 +37,7 @@ export default function DashboardPage() {
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
         <div>
           <h2 className="text-2xl font-semibold tracking-tight text-slate-900 dark:text-zinc-100">
-            Welcome to DevTrack
+            {firstName ? `Welcome back, ${firstName}` : 'Welcome to DevTrack'}
           </h2>
           <p className="mt-1 text-sm text-slate-600 dark:text-zinc-400">
             Monitor backend health and track your team&apos;s engineering issues in one workspace.

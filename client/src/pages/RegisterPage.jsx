@@ -1,26 +1,49 @@
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import Button from '../components/ui/Button.jsx';
 import Input from '../components/ui/Input.jsx';
+import { useAuth } from '../hooks/useAuth.js';
 import { ROUTES } from '../utils/constants.js';
 
+function getPasswordStrength(password) {
+  if (!password) return { level: 0, label: '', barClass: '' };
+  let score = 0;
+  if (password.length >= 6) score += 1;
+  if (/[a-zA-Z]/.test(password) && /[0-9]/.test(password)) score += 1;
+  if (password.length >= 10 && /[^a-zA-Z0-9]/.test(password)) score += 1;
+
+  if (score <= 1) return { level: 1, label: 'Weak', barClass: 'bg-red-500' };
+  if (score === 2) return { level: 2, label: 'Medium', barClass: 'bg-amber-500' };
+  return { level: 3, label: 'Strong', barClass: 'bg-emerald-500' };
+}
+
 export default function RegisterPage() {
+  const { register } = useAuth();
+  const navigate = useNavigate();
   const [form, setForm] = useState({ name: '', email: '', password: '' });
   const [errors, setErrors] = useState({});
+  const [submitting, setSubmitting] = useState(false);
+
+  const strength = getPasswordStrength(form.password);
 
   const validate = () => {
     const nextErrors = {};
-    if (form.name.trim().length < 2) {
-      nextErrors.name = 'Name must be at least 2 characters';
+    const trimmedName = form.name.trim();
+    if (trimmedName.length < 2 || trimmedName.length > 50) {
+      nextErrors.name = 'Name must be between 2 and 50 characters';
     }
     if (!form.email.trim()) {
       nextErrors.email = 'Email is required';
     } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email)) {
-      nextErrors.email = 'Enter a valid email address';
+      nextErrors.email = 'Please provide a valid email address';
     }
     if (form.password.length < 6) {
       nextErrors.password = 'Password must be at least 6 characters';
+    } else if (!/[a-zA-Z]/.test(form.password)) {
+      nextErrors.password = 'Password must contain at least one letter';
+    } else if (!/[0-9]/.test(form.password)) {
+      nextErrors.password = 'Password must contain at least one number';
     }
     setErrors(nextErrors);
     return Object.keys(nextErrors).length === 0;
@@ -34,10 +57,31 @@ export default function RegisterPage() {
     }
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     if (!validate()) return;
-    toast('Authentication arrives in Phase 2');
+
+    setSubmitting(true);
+    try {
+      await register({
+        name: form.name.trim(),
+        email: form.email.trim(),
+        password: form.password,
+      });
+      toast.success('Account created successfully');
+      navigate(ROUTES.DASHBOARD, { replace: true });
+    } catch (error) {
+      if (Array.isArray(error.errors) && error.errors.length > 0) {
+        const fieldErrors = {};
+        for (const item of error.errors) {
+          if (item.field) fieldErrors[item.field] = item.message;
+        }
+        setErrors(fieldErrors);
+      }
+      toast.error(error.message || 'Unable to create account');
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -72,20 +116,41 @@ export default function RegisterPage() {
           error={errors.email}
         />
 
-        <Input
-          label="Password"
-          name="password"
-          type="password"
-          autoComplete="new-password"
-          placeholder="Minimum 6 characters"
-          hint="Must be at least 6 characters."
-          value={form.password}
-          onChange={handleChange}
-          error={errors.password}
-        />
+        <div>
+          <Input
+            label="Password"
+            name="password"
+            type="password"
+            autoComplete="new-password"
+            placeholder="Minimum 6 characters"
+            hint="Use at least 6 characters with a letter and a number."
+            value={form.password}
+            onChange={handleChange}
+            error={errors.password}
+          />
+          {form.password && (
+            <div className="mt-2 space-y-1">
+              <div className="grid grid-cols-3 gap-1.5">
+                {[1, 2, 3].map((step) => (
+                  <div
+                    key={step}
+                    className={`h-1 rounded-full transition-colors duration-150 ${
+                      step <= strength.level
+                        ? strength.barClass
+                        : 'bg-slate-200 dark:bg-zinc-800'
+                    }`}
+                  />
+                ))}
+              </div>
+              <p className="text-xs text-slate-500 dark:text-zinc-400">
+                Strength: <span className="font-medium">{strength.label}</span>
+              </p>
+            </div>
+          )}
+        </div>
 
-        <Button type="submit" className="w-full">
-          Create account
+        <Button type="submit" loading={submitting} className="w-full">
+          {submitting ? 'Creating account...' : 'Create account'}
         </Button>
       </form>
 

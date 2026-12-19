@@ -1,20 +1,27 @@
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import Button from '../components/ui/Button.jsx';
 import Input from '../components/ui/Input.jsx';
+import { useAuth } from '../hooks/useAuth.js';
 import { ROUTES } from '../utils/constants.js';
 
 export default function LoginPage() {
+  const { login } = useAuth();
+  const navigate = useNavigate();
+  const location = useLocation();
   const [form, setForm] = useState({ email: '', password: '' });
   const [errors, setErrors] = useState({});
+  const [submitting, setSubmitting] = useState(false);
+
+  const redirectTo = location.state?.from?.pathname || ROUTES.DASHBOARD;
 
   const validate = () => {
     const nextErrors = {};
     if (!form.email.trim()) {
       nextErrors.email = 'Email is required';
     } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email)) {
-      nextErrors.email = 'Enter a valid email address';
+      nextErrors.email = 'Please provide a valid email address';
     }
     if (!form.password) {
       nextErrors.password = 'Password is required';
@@ -31,10 +38,27 @@ export default function LoginPage() {
     }
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     if (!validate()) return;
-    toast('Authentication arrives in Phase 2');
+
+    setSubmitting(true);
+    try {
+      const user = await login({ email: form.email.trim(), password: form.password });
+      toast.success(`Welcome back, ${user.name.split(' ')[0]}!`);
+      navigate(redirectTo, { replace: true });
+    } catch (error) {
+      if (Array.isArray(error.errors) && error.errors.length > 0) {
+        const fieldErrors = {};
+        for (const item of error.errors) {
+          if (item.field) fieldErrors[item.field] = item.message;
+        }
+        setErrors(fieldErrors);
+      }
+      toast.error(error.message || 'Unable to sign in');
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -69,8 +93,8 @@ export default function LoginPage() {
           error={errors.password}
         />
 
-        <Button type="submit" className="w-full">
-          Sign in
+        <Button type="submit" loading={submitting} className="w-full">
+          {submitting ? 'Signing in...' : 'Sign in'}
         </Button>
       </form>
 
