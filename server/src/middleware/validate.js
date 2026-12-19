@@ -5,7 +5,19 @@ export function validate(schema, source = 'body') {
     if (!result.success) {
       return next(result.error);
     }
-    req[source] = result.data;
+
+    // Express 5 defines req.query as a read-only getter, so redefine it when assigning parsed query data.
+    if (source === 'query') {
+      Object.defineProperty(req, 'query', {
+        value: result.data,
+        writable: true,
+        enumerable: true,
+        configurable: true,
+      });
+    } else {
+      req[source] = result.data;
+    }
+
     return next();
   };
 }
