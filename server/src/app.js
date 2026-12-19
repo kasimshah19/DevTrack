@@ -11,14 +11,14 @@ import { errorHandler } from './middleware/errorHandler.js';
 const app = express();
 
 app.use(helmet());
-app.use(cors({ origin: env.CLIENT_URL }));
+app.use(cors({ origin: env.CLIENT_URL, credentials: false }));
 app.use(express.json({ limit: '10kb' }));
 
-if (env.NODE_ENV !== 'test') {
+if (env.NODE_ENV === 'development') {
   app.use(morgan('dev'));
 }
 
-// Limit repeated auth attempts to slow down brute-force attacks once auth routes are added.
+// Limit repeated auth attempts once Phase 2 auth routes are added.
 const authLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
   max: 100,
