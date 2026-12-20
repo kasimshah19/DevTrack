@@ -21,4 +21,8 @@ Note: The backend runs on Render's free tier and may take 30–60 seconds to wak
 I would be happy to walk through the implementation during the review.
 
 Best regards,  
-FAKIR MOHAMMAD KASIM SALIM SHAH
+FAKIR MOHAMMAD KASIM SALIM SHAH  
+Email: kasimshah998@gmail.com  
+Phone: +91 9359794521  
+Portfolio: https://kasim-portfolio-umber.vercel.app  
+LinkedIn: https://www.linkedin.com/in/kasim-shah-176175340/
