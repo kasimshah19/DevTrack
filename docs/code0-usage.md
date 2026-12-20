@@ -20,7 +20,7 @@ Verify whether the MERN architecture (`client/` and `server/`) cleanly separates
 - Suggested extracting `assertOwner` into `src/utils/ownerCheck.js`, splitting `changeIssueStatus` into an `IssueStatusService`, splitting `dashboard.service.js` aggregation into separate functions, adding a repository layer and use-case façade, and claimed there were duplicate copies of `auth.service.js` / `dashboard.service.js` / `issue.service.js`.
 
 ### Screenshot
-`docs/screenshots/code0/activity-1.png`
+![Activity 1](screenshots/code0/activity-1.png)
 
 ### Independent verification
 - Checked `server/src/services/` directly: only one copy each of `auth.service.js`, `dashboard.service.js`, and `issue.service.js` exists (Code0's duplicate-file claim was false).
@@ -52,7 +52,7 @@ Verify that `issue.controller.js` and `issue.service.js` cleanly separate HTTP h
 - Noted optional improvements: adding an `if (!req.user)` guard or audit log inside the controller, extracting `IssueStatusService`, capping default pagination in the controller, and improving MongoDB `11000` duplicate-key error messages (`errorHandler.js`).
 
 ### Screenshot
-`docs/screenshots/code0/activity-2.png`
+![Activity 2](screenshots/code0/activity-2.png)
 
 ### Independent verification
 - Verified in `server/tests/issues.test.js` (`26` passing tests) and live API tests:
@@ -85,7 +85,7 @@ Review `Issue.js` and `User.js` schema validations and Mongoose indexes against 
 - Claimed `createdBy` standalone index and `User.email` unique index were missing, suggested adding `title` and `description` B-tree indexes for `$regex` search, `name: 1` on `User`, `resolvedAt: 1` on `Issue`, and claimed `$lookup` from `'users'` in `dashboard.service.js` was wrong.
 
 ### Screenshot
-`docs/screenshots/code0/activity-3.png`
+![Activity 3](screenshots/code0/activity-3.png)
 
 ### Independent verification
 - Inspected `server/src/models/Issue.js` and `server/src/models/User.js`:
@@ -118,7 +118,7 @@ Review `dashboard.service.js`, specifically the MongoDB `$facet` aggregation pip
 - Claimed `resolvedThisWeek` (`$gte: sevenDaysAgo`) counts issues older than 7 days, claimed `total` is mis-scoped when `scope='mine'`, suggested removing `$lookup` and projecting `createdBy.name` directly from `Issue`, and suggested guarding `ObjectId(userId)`.
 
 ### Screenshot
-`docs/screenshots/code0/activity-4.png`
+![Activity 4](screenshots/code0/activity-4.png)
 
 ### Independent verification
 - Verified against `server/src/services/dashboard.service.js` and `server/tests/dashboard.test.js` (`11` passing tests):
@@ -151,7 +151,7 @@ Audit `server/tests/` (`auth.test.js`, `issues.test.js`, `dashboard.test.js`, `s
 - Suggested adding 3 tests: (1) missing/malformed/expired JWT returning `401`, (2) non-owner `PATCH /api/issues/:id/status` returning `403`, and (3) out-of-range pagination `limit` (`> 50`, `0`) returning `400`.
 
 ### Screenshot
-`docs/screenshots/code0/activity-5.png`
+![Activity 5](screenshots/code0/activity-5.png)
 
 ### Independent verification
 - Checked `server/tests/` and ran `npm test --prefix server` (`6` files, `76 passed`):
