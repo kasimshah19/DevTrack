@@ -398,18 +398,17 @@ See [docs/screenshots/README.md](docs/screenshots/README.md) for capture guideli
 
 ## AI Development Experience with Code0
 
-<!-- TO BE WRITTEN BY AUTHOR -->
-Placeholder: Describe in 3–4 sentences how Code0 was used for architecture review, security checks, debugging, and test verification, and how suggestions were independently verified before accepting or rejecting them.
+Code0 was used across five structured review activities in VS Code covering architecture, API edge cases, Mongoose schemas/indexes, dashboard aggregation debugging, and backend test coverage. Every Code0 suggestion was independently verified against the source files, `npm test`, and MongoDB queries—accepting valid confirmations while rejecting inaccurate claims (such as false duplicate-file reports, redundant B-tree regex indexes, and misread `$facet` / `$lookup` behavior).
 
 Full activity log: [docs/code0-usage.md](docs/code0-usage.md)
 
 | # | Activity | Code0 helped with | What I verified independently | Outcome |
 | --- | --- | --- | --- | --- |
-| 1 | Architecture Review | TBD | TBD | TBD |
-| 2 | API Development | TBD | TBD | TBD |
-| 3 | Database Integration | TBD | TBD | TBD |
-| 4 | Debugging | TBD | TBD | TBD |
-| 5 | Testing | TBD | TBD | TBD |
+| 1 | Architecture Review | Checking layer boundaries (`routes -> controllers -> services -> models`) and circular imports | Inspected `server/src/services/` and routes; caught false duplicate-file claim | Confirmed clean layering; rejected over-engineered extra layers |
+| 2 | API Development | Auditing `issue.controller.js` and `issue.service.js` for HTTP vs domain separation | Verified `400/401/403/404/409/429` handling in `issues.test.js` and `errorHandler.js` | Confirmed separation; rejected duplicate controller guards |
+| 3 | Database Integration | Reviewing `Issue.js` and `User.js` validations and index coverage | Inspected schema indexes (`unique: true` on `email`, `createdBy` index) and `$lookup` | Kept aligned indexes; rejected redundant regex/name indexes |
+| 4 | Debugging | Auditing `$facet` aggregation pipeline in `dashboard.service.js` | Ran `dashboard.test.js` (`11/11` pass) and checked `$match`/`$lookup` order | Confirmed no bug exists; rejected incorrect `$facet` & date claims |
+| 5 | Testing | Identifying critical security, ownership, and pagination test scenarios | Verified all 3 suggested scenarios are already covered in `76/76` passing tests | Confirmed coverage & mutation checks; avoided duplicate tests |
 
 ## Other Tools Used
 
