@@ -361,37 +361,26 @@ All endpoints are mounted under `/api`. See [docs/postman/DevTrack.postman_colle
 
 ## Screenshots
 
-<!-- TODO: add screenshot -->
 ![Login Page](docs/screenshots/01-login.png)
 
-<!-- TODO: add screenshot -->
 ![Register Page](docs/screenshots/02-register.png)
 
-<!-- TODO: add screenshot -->
 ![Dashboard Light Mode](docs/screenshots/03-dashboard-light.png)
 
-<!-- TODO: add screenshot -->
 ![Dashboard Dark Mode](docs/screenshots/04-dashboard-dark.png)
 
-<!-- TODO: add screenshot -->
 ![Issues List](docs/screenshots/05-issues-list.png)
 
-<!-- TODO: add screenshot -->
 ![Issue Detail](docs/screenshots/06-issue-detail.png)
 
-<!-- TODO: add screenshot -->
 ![Create Issue Form](docs/screenshots/07-create-issue.png)
 
-<!-- TODO: add screenshot -->
 ![Mobile Responsive View](docs/screenshots/08-mobile.png)
 
-<!-- TODO: add screenshot -->
 ![Tests Passing](docs/screenshots/09-tests-passing.png)
 
-<!-- TODO: add screenshot -->
 ![Landing Page Light Mode](docs/screenshots/10-landing-light.png)
 
-<!-- TODO: add screenshot -->
 ![Landing Page Dark Mode](docs/screenshots/11-landing-dark.png)
 
 See [docs/screenshots/README.md](docs/screenshots/README.md) for capture guidelines.
