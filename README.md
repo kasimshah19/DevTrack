@@ -435,10 +435,12 @@ Antigravity (AI coding assistant) was also used for project scaffolding and impl
 ## Author
 
 - **Name:** FAKIR MOHAMMAD KASIM SALIM SHAH
+- **Portfolio:** https://kasim-portfolio-umber.vercel.app
 - **Live App:** https://devtrack-six-beige.vercel.app
-- **GitHub:** <!-- ADD -->
-- **LinkedIn:** <!-- ADD -->
-- **Email:** <!-- ADD -->
+- **GitHub:** https://github.com/kasimshah19
+- **LinkedIn:** https://www.linkedin.com/in/kasim-shah-176175340/
+- **Email:** kasimshah998@gmail.com
+- **Phone:** +91 9359794521
 
 **Suggested GitHub Repo "About" Description & Topics:**
 - *Description:* `Full-stack MERN Developer Issue & Bug Tracking System with JWT auth, enforced status workflows, and live MongoDB aggregation analytics.`
