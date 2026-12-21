@@ -1,3 +1,5 @@
+<div align="center">
+
 # DevTrack
 
 A full-stack MERN developer issue and bug tracking system built with clean layered architecture, strict workflow rules, and live dashboard analytics.
@@ -8,6 +10,8 @@ A full-stack MERN developer issue and bug tracking system built with clean layer
 ![MongoDB](https://img.shields.io/badge/MongoDB-Mongoose%208.13-47A248?logo=mongodb&logoColor=white)
 ![Tests](https://img.shields.io/badge/Tests-76%20passing-16A34A)
 ![License](https://img.shields.io/badge/License-MIT-blue)
+
+</div>
 
 ## Live Demo
 
