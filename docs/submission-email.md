@@ -1,4 +1,4 @@
-# Submission Email Draft
+# 
 
 **To:** Arushi Sharma, Human Resource Specialist, Frigga Cloud Labs  
 **Subject:** Re: Technical Assessment - Software Developer Intern | Frigga Cloud  
@@ -17,7 +17,7 @@ DevTrack is built with the MERN stack (React 19 + Vite + Tailwind CSS on Vercel,
 Antigravity was used for scaffolding and implementation, while Code0 was used for the five review activities documented in `docs/code0-usage.md`.
 
 Note: The backend runs on Render's free tier and may take 30–60 seconds to wake up on the first request.
-
+Submission Email Draft
 I would be happy to walk through the implementation during the review.
 
 Best regards,  
